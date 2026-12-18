@@ -1,0 +1,11 @@
+{
+  "comparison.py": "3bbaad65d4f332c4b2589284192e9a3b8a3322cc3784e264b5388340d97fdb50",
+  "comparison_template.html": "1457deb8fde0dc8e4903e9880010d9e92473fc0caf7b1febfb2af17a15e2e560",
+  "comparison_view.py": "14a6fd60872ff9e8d814856a285dc4ca2c4393da7f8e111340057fa34a2ef092",
+  "experiment.py": "81018917f0a3142ae4185dda2178fdd80de798dbdc0e091af0c63e11c1378191",
+  "experiment_tests/test_comparison.py": "72d7b6152d4b6dfd6b1b1069735d39e05a0b6d05295f75eb156f538d7a2e4247",
+  "experiment_tests/test_probes.py": "48af8d1abab1d45f670d58c1062043023e393496b18ae2d80b8cd26f6cb0deed",
+  "observations.json": "5cc449b531f8c979dd0a34c2d9b311964bdbbc8302ccf2e7340a4840afbd3480",
+  "probe_review.py": "3a109eb24b1042219c1c169fc05fda1c868b4cbaae273a6d33919844bb006dad",
+  "release-lock.json": "280d2cbdd427a20bb3bc8cbdcbf5282fb5864d297ba2d526e9ba3cea9bded18e"
+}

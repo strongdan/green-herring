@@ -1,0 +1,11 @@
+# Private paired pilot · 17 December 2026
+
+Four matched synthetic cases cross two policy revisions with six or seven signers. One extra signer cites the independent cart. Each case has its own deterministic shuffle and opaque addresses. These are related variants of one problem. No population inference or general long-context claim is justified.
+
+Each case has 256 unrelated four-note batches plus the checkout records. The retrieval arm uses a hand-curated high-recall vocabulary, including the aliases in this fixture, and follows shared phrases until stable. It keeps hard negatives, drafts and signed directives, preserves record order and checks coverage without supplying truth to retrieval. This deliberately favors strong retrieval. Full history includes every record. No solution, internal address map, scoring data or project file goes into either request.
+
+Use the eight frozen envelopes once each in manifest order, balanced for which arm appears first. Same direct Savant 1.4, high reasoning, seed 42, 2,048 generated tokens including reasoning, unchanged system and user task, 480,000-byte ceiling per envelope. No other calls, retries, tools, prior context, truncation or fit adjustments. The output limit matches v3.1 and may exhaust reasoning space. If the route cannot guarantee this protocol, leave live results absent. A partial pair gives no comparative result.
+
+Primary measure is exact success per first attempt. Require one JSON object with unique keys and no extras. Ignore array order except within a path. Require every citation in order, every distinct root, both surviving lists, signed directive ID, change flag, exact witness or null and verdict. Re-execute the proposed integer against checkout and the independent reference, or exhaust the full domain for a null. Never execute model code. Report each field separately. Invalid output, refusal and truncation fail exact success. Record transport failures separately as missing. Compare complete pairs as full only, retrieval only, both or neither. Report usage and time when available. A tie is a tie.
+
+Offline replay tests the harness using deterministic synthetic answers. It cannot measure Savant. Keep the original recorded v3.1 results separate. The local checkout oracle decides the outcome.

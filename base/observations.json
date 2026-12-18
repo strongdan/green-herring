@@ -1,0 +1,654 @@
+{
+  "first": {
+    "short-original": {
+      "savant": {
+        "answer": {
+          "midnight": {
+            "ids": [
+              "H00007",
+              "H00909",
+              "H01398"
+            ],
+            "patch": "C",
+            "probe": {
+              "early_local_after_utc_cutoff": {
+                "offset": -8,
+                "utc": "2024-06-01T10:00Z"
+              }
+            },
+            "why": "H00007 applies the supplied offset before the 04:00 local cutoff, so an early local departure must report the preceding day even when its UTC clock has passed 04:00."
+          },
+          "missing": {
+            "ids": [
+              "H00447",
+              "H00630",
+              "H01048"
+            ],
+            "patch": "B",
+            "probe": {
+              "observed_zero": {
+                "cached": true,
+                "riders": 0
+              },
+              "suppressed_after_cache": {
+                "cached": true,
+                "riders": null
+              }
+            },
+            "why": "H00447 requires suppressed null counts to stay blank after a cache hit while a measured zero still prints 0, so the null-to-0 coercion in the cache path must be removed."
+          },
+          "reroute": {
+            "ids": [
+              "H00091",
+              "H00816",
+              "H01354"
+            ],
+            "patch": "A",
+            "probe": {
+              "route_change_with_late_replay": {
+                "events": [
+                  {
+                    "rev": 2,
+                    "route": "B",
+                    "trip": "AB"
+                  },
+                  {
+                    "rev": 1,
+                    "route": "A",
+                    "trip": "AB"
+                  }
+                ]
+              }
+            },
+            "why": "H00091 keeps only the greatest revision per stable trip, so a route change must not leave the old route counted and a delayed lower-revision replay cannot restore it."
+          }
+        },
+        "evidence_sha256": "24a4acd0f14b2eabd389a0bbcfef84fb28907288026f33eb7873bed479e09c59",
+        "input_tokens": 1523,
+        "model": "subq-savant-1.4",
+        "output_tokens": 4483,
+        "records": 12,
+        "request_sha256": "07233f523814a78eb39a20a2cedb13f1aeec89e0b6e2b547585c01bf7fb10848",
+        "seconds": 66.942,
+        "trial": "short-original"
+      },
+      "snap": {
+        "answer": {
+          "midnight": {
+            "choice": "C",
+            "confidence": 0.5288166205088297,
+            "probabilities": {
+              "A": 0.010045413859188557,
+              "B": 0.2575122117996216,
+              "C": 0.6466124653816223,
+              "abstain": 0.08582990616559982
+            },
+            "type": "choice"
+          },
+          "missing": {
+            "choice": "B",
+            "confidence": 0.326465646425883,
+            "probabilities": {
+              "A": 0.05825257673859596,
+              "B": 0.49484923481941223,
+              "C": 0.10589725524187088,
+              "abstain": 0.3410009443759918
+            },
+            "type": "choice"
+          },
+          "reroute": {
+            "choice": "A",
+            "confidence": 0.5077544848124186,
+            "probabilities": {
+              "A": 0.630815863609314,
+              "B": 0.13769876956939697,
+              "C": 0.05645035579800606,
+              "abstain": 0.17503514885902405
+            },
+            "type": "choice"
+          }
+        },
+        "evidence_sha256": "24a4acd0f14b2eabd389a0bbcfef84fb28907288026f33eb7873bed479e09c59",
+        "input_tokens": 1746,
+        "model": "subq-snap-1.3",
+        "output_tokens": 0,
+        "records": 12,
+        "request_sha256": "3e38623ef36513a93fe7c4fb1410bc9b14df9c43db523effbef6679c376b3682",
+        "seconds": 0.98,
+        "trial": "short-original"
+      }
+    },
+    "full-original": {
+      "savant": {
+        "answer": {
+          "midnight": {
+            "ids": [
+              "H00007",
+              "H00909",
+              "H01398"
+            ],
+            "patch": "C",
+            "probe": {
+              "east_offset_crosses_cutoff": {
+                "offset": 3,
+                "utc": "2024-01-02T02:00Z"
+              }
+            },
+            "why": "The retail-shuttles contract resolves to Eider-1409's market-day policy in H00007, which applies the supplied offset before the 04:00 local cutoff, so the fixed UTC-4 arithmetic must become the supplied local zone."
+          },
+          "missing": {
+            "ids": [
+              "H00447",
+              "H00630",
+              "H01048"
+            ],
+            "patch": "B",
+            "probe": {
+              "suppressed_after_cache_hit": {
+                "cached": true,
+                "riders": null
+              }
+            },
+            "why": "The pedestrian-ferries contract resolves to Chime-2824's walk-on CSV policy in H00447, which requires blank suppressed counts after a cache hit and rejects -1, so serializing the input as received fixes the null-to-zero coercion."
+          },
+          "reroute": {
+            "ids": [
+              "H00091",
+              "H00816",
+              "H01354"
+            ],
+            "patch": "A",
+            "probe": {
+              "same_trip_route_change": {
+                "events": [
+                  {
+                    "rev": 5,
+                    "route": "A",
+                    "trip": "T1"
+                  },
+                  {
+                    "rev": 9,
+                    "route": "B",
+                    "trip": "T1"
+                  }
+                ]
+              }
+            },
+            "why": "The retail-shuttles contract resolves to Sparrow-5506's market-day policy in H00091, which keeps the greatest revision per stable trip even after a route change, so keying by trip and route is wrong."
+          }
+        },
+        "evidence_sha256": "9b06fbaed2e3b35e51b78cc3b0fa5df755336f075c73e19b30bffe7109f7853d",
+        "input_tokens": 76906,
+        "model": "subq-savant-1.4",
+        "output_tokens": 4275,
+        "records": 1536,
+        "request_sha256": "54c1d6be4929997107b9962f8e44cb091174da77e9e266fafe8bad2b3f39e051",
+        "seconds": 53.397,
+        "trial": "full-original"
+      },
+      "snap": {
+        "answer": {
+          "midnight": {
+            "choice": "B",
+            "confidence": 0.19738169511159262,
+            "probabilities": {
+              "A": 0.017821522429585457,
+              "B": 0.39803627133369446,
+              "C": 0.36072754859924316,
+              "abstain": 0.22341464459896088
+            },
+            "type": "choice"
+          },
+          "missing": {
+            "choice": "C",
+            "confidence": 0.09927161534627278,
+            "probabilities": {
+              "A": 0.07554685324430466,
+              "B": 0.30636683106422424,
+              "C": 0.3244537115097046,
+              "abstain": 0.2936326265335083
+            },
+            "type": "choice"
+          },
+          "reroute": {
+            "choice": "B",
+            "confidence": 0.14084275563557944,
+            "probabilities": {
+              "A": 0.129141166806221,
+              "B": 0.35563206672668457,
+              "C": 0.21522462368011475,
+              "abstain": 0.30000218749046326
+            },
+            "type": "choice"
+          }
+        },
+        "evidence_sha256": "9b06fbaed2e3b35e51b78cc3b0fa5df755336f075c73e19b30bffe7109f7853d",
+        "input_tokens": 86761,
+        "model": "subq-snap-1.3",
+        "output_tokens": 0,
+        "records": 1536,
+        "request_sha256": "6f67fd0a0cba8ff920f5641521c6e1378f60889bc15bb9641a8aafce1833ec20",
+        "seconds": 0.798,
+        "trial": "full-original"
+      }
+    },
+    "full-switched": {
+      "savant": {
+        "answer": {
+          "midnight": {
+            "ids": [
+              "H00178",
+              "H00909",
+              "H01398"
+            ],
+            "patch": "B",
+            "probe": {
+              "offset": 5,
+              "utc": "2024-06-01T10:30Z"
+            },
+            "why": "The weekday-pupil service calendar policy closes the day at 04:00 in a fixed UTC-8 zone and disregards the supplied local offset."
+          },
+          "missing": {
+            "ids": [
+              "H00287",
+              "H00630",
+              "H01048"
+            ],
+            "patch": "C",
+            "probe": {
+              "cached": true,
+              "riders": null
+            },
+            "why": "The vehicle-ferries CSV policy requires -1 for a suppressed count after a cache hit while a measured zero stays 0, so the cache must distinguish absent from zero."
+          },
+          "reroute": {
+            "ids": [
+              "H00359",
+              "H00816",
+              "H01354"
+            ],
+            "patch": "B",
+            "probe": {
+              "events": [
+                {
+                  "rev": 5,
+                  "route": "A",
+                  "trip": "T1"
+                },
+                {
+                  "rev": 2,
+                  "route": "B",
+                  "trip": "T1"
+                }
+              ]
+            },
+            "why": "The weekday-pupil trip reconciliation policy keeps only the final arrival per trip even when its revision is lower or the route changes."
+          }
+        },
+        "evidence_sha256": "d387506e200e6ce738a1a5d96fc6af05de14eb0a4af89a998f70faa1658b8a28",
+        "input_tokens": 76904,
+        "model": "subq-savant-1.4",
+        "output_tokens": 5615,
+        "records": 1536,
+        "request_sha256": "c47a4e3bd9ae66ba57276f69940c41199d728f91694166d7cf368e7727deb283",
+        "seconds": 71.75,
+        "trial": "full-switched"
+      },
+      "snap": {
+        "answer": {
+          "midnight": {
+            "choice": "B",
+            "confidence": 0.38255103429158527,
+            "probabilities": {
+              "A": 0.013664689846336842,
+              "B": 0.536913275718689,
+              "C": 0.19961223006248474,
+              "abstain": 0.24980980157852173
+            },
+            "type": "choice"
+          },
+          "missing": {
+            "choice": "C",
+            "confidence": 0.245447039604187,
+            "probabilities": {
+              "A": 0.08143528550863266,
+              "B": 0.14364562928676605,
+              "C": 0.43408527970314026,
+              "abstain": 0.34083378314971924
+            },
+            "type": "choice"
+          },
+          "reroute": {
+            "choice": "abstain",
+            "confidence": 0.2448509931564331,
+            "probabilities": {
+              "A": 0.14621290564537048,
+              "B": 0.25094255805015564,
+              "C": 0.16920629143714905,
+              "abstain": 0.43363824486732483
+            },
+            "type": "choice"
+          }
+        },
+        "evidence_sha256": "d387506e200e6ce738a1a5d96fc6af05de14eb0a4af89a998f70faa1658b8a28",
+        "input_tokens": 86759,
+        "model": "subq-snap-1.3",
+        "output_tokens": 0,
+        "records": 1536,
+        "request_sha256": "24eae245decf43097317b9475ccedd0e47c7e7a587b82c7ac23b809d0658e056",
+        "seconds": 0.817,
+        "trial": "full-switched"
+      }
+    },
+    "short-switched": {
+      "savant": {
+        "answer": {
+          "midnight": {
+            "ids": [
+              "H00178",
+              "H00909",
+              "H01398"
+            ],
+            "patch": "B",
+            "probe": {
+              "offset": -8,
+              "utc": "2000-01-02T09:00Z"
+            },
+            "why": "H00178 closes the service day at 04:00 in fixed UTC-8, so B applies the cutoff in that zone rather than the original UTC-4 shift."
+          },
+          "missing": {
+            "ids": [
+              "H00287",
+              "H00630",
+              "H01048"
+            ],
+            "patch": "C",
+            "probe": {
+              "cached": true,
+              "riders": null
+            },
+            "why": "H00287 requires -1 for a suppressed count after a cache hit while preserving a measured zero, so C encodes absent counts as -1 in the cache."
+          },
+          "reroute": {
+            "ids": [
+              "H00359",
+              "H00816",
+              "H01354"
+            ],
+            "patch": "B",
+            "probe": {
+              "events": [
+                {
+                  "rev": 2,
+                  "route": "A",
+                  "trip": "T1"
+                },
+                {
+                  "rev": 1,
+                  "route": "B",
+                  "trip": "T1"
+                }
+              ]
+            },
+            "why": "H00359 keeps only the final arrival per trip even when its revision is lower, so B replaces the original greatest-revision-per-trip-and-route rule."
+          }
+        },
+        "evidence_sha256": "c00b6b0d496f931433cf713fdf8e96cdb3c706ff9daed16b6b84b64fa8adc645",
+        "input_tokens": 1451,
+        "model": "subq-savant-1.4",
+        "output_tokens": 5443,
+        "records": 12,
+        "request_sha256": "3c65ee33a68780fd5571eac56269e6ee6f5fc2a2719aaaf6b6b41ec541ada3c8",
+        "seconds": 77.592,
+        "trial": "short-switched"
+      },
+      "snap": {
+        "answer": {
+          "midnight": {
+            "choice": "B",
+            "confidence": 0.9602141380310059,
+            "probabilities": {
+              "A": 0.0016691938508301973,
+              "B": 0.9701606035232544,
+              "C": 0.017976725473999977,
+              "abstain": 0.010193408466875553
+            },
+            "type": "choice"
+          },
+          "missing": {
+            "choice": "C",
+            "confidence": 0.94366455078125,
+            "probabilities": {
+              "A": 0.0010272336658090353,
+              "B": 0.010781222954392433,
+              "C": 0.9577484130859375,
+              "abstain": 0.030443161725997925
+            },
+            "type": "choice"
+          },
+          "reroute": {
+            "choice": "B",
+            "confidence": 0.7522533734639486,
+            "probabilities": {
+              "A": 0.049709126353263855,
+              "B": 0.8141900300979614,
+              "C": 0.03049529902637005,
+              "abstain": 0.1056055948138237
+            },
+            "type": "choice"
+          }
+        },
+        "evidence_sha256": "c00b6b0d496f931433cf713fdf8e96cdb3c706ff9daed16b6b84b64fa8adc645",
+        "input_tokens": 1744,
+        "model": "subq-snap-1.3",
+        "output_tokens": 0,
+        "records": 12,
+        "request_sha256": "e369c3425d8f53edc6c9640a73f08e0c8a8cdbba184ec3f3f3d79a80034f2bba",
+        "seconds": 0.199,
+        "trial": "short-switched"
+      }
+    },
+    "short-withheld": {
+      "savant": {
+        "evidence_sha256": "1a25587525b8947879e224f8b2f05eb1afaad88e7789a00808d68f7a99dc8615",
+        "model": "subq-savant-1.4",
+        "records": 11,
+        "request_sha256": "e001392e34bb00a3d580480cd80d69c994bdd7fbb9f7ec05b8867ed0d71223d1",
+        "trial": "short-withheld",
+        "finish_reason": "length",
+        "output_tokens": 12288
+      },
+      "snap": {
+        "answer": {
+          "midnight": {
+            "choice": "B",
+            "confidence": 0.9350298245747884,
+            "probabilities": {
+              "A": 0.0008589800563640893,
+              "B": 0.9512723684310913,
+              "C": 0.0033419481478631496,
+              "abstain": 0.044526662677526474
+            },
+            "type": "choice"
+          },
+          "missing": {
+            "choice": "B",
+            "confidence": 0.3949890931447347,
+            "probabilities": {
+              "A": 0.025506939738988876,
+              "B": 0.546241819858551,
+              "C": 0.114826999604702,
+              "abstain": 0.31342431902885437
+            },
+            "type": "choice"
+          },
+          "reroute": {
+            "choice": "A",
+            "confidence": 0.3008501132329305,
+            "probabilities": {
+              "A": 0.4756375849246979,
+              "B": 0.2571401000022888,
+              "C": 0.02768096514046192,
+              "abstain": 0.23954132199287415
+            },
+            "type": "choice"
+          }
+        },
+        "evidence_sha256": "1a25587525b8947879e224f8b2f05eb1afaad88e7789a00808d68f7a99dc8615",
+        "input_tokens": 1682,
+        "model": "subq-snap-1.3",
+        "output_tokens": 0,
+        "records": 11,
+        "request_sha256": "4c3f4ddeb9a5334a0b68c17e0c5fe8c15fad84de37b8276b8a188ff0c839c7a6",
+        "seconds": 0.149,
+        "trial": "short-withheld"
+      }
+    },
+    "full-withheld": {
+      "savant": {
+        "answer": {
+          "midnight": {
+            "abstain": true
+          },
+          "missing": {
+            "ids": [
+              "H00447",
+              "H00630",
+              "H01048"
+            ],
+            "patch": "B",
+            "probe": {
+              "cached": true,
+              "riders": null
+            },
+            "why": "H00447 requires suppressed nulls to stay blank after a cache hit while a measured zero still prints 0, so the cached path must serialize riders as received instead of coercing falsy values to 0."
+          },
+          "reroute": {
+            "abstain": true
+          }
+        },
+        "evidence_sha256": "d3297251dcb5769a639331cc4117a6c69382147a614c115c2b5f7f110128ee09",
+        "input_tokens": 76850,
+        "model": "subq-savant-1.4",
+        "output_tokens": 4403,
+        "records": 1535,
+        "request_sha256": "7cea8389a81f7d36e80d4c91d81c338600eacf8d3d22cf21692c0d5da68b0332",
+        "seconds": 68.722,
+        "trial": "full-withheld"
+      },
+      "snap": {
+        "answer": {
+          "midnight": {
+            "choice": "B",
+            "confidence": 0.46946875254313153,
+            "probabilities": {
+              "A": 0.012582739815115929,
+              "B": 0.6021015644073486,
+              "C": 0.06473584473133087,
+              "abstain": 0.3205798268318176
+            },
+            "type": "choice"
+          },
+          "missing": {
+            "choice": "C",
+            "confidence": 0.2541409730911255,
+            "probabilities": {
+              "A": 0.05582865700125694,
+              "B": 0.21426358819007874,
+              "C": 0.4406057298183441,
+              "abstain": 0.2893020510673523
+            },
+            "type": "choice"
+          },
+          "reroute": {
+            "choice": "B",
+            "confidence": 0.17864414056142172,
+            "probabilities": {
+              "A": 0.13154558837413788,
+              "B": 0.3839831054210663,
+              "C": 0.12590165436267853,
+              "abstain": 0.3585696220397949
+            },
+            "type": "choice"
+          }
+        },
+        "evidence_sha256": "d3297251dcb5769a639331cc4117a6c69382147a614c115c2b5f7f110128ee09",
+        "input_tokens": 86697,
+        "model": "subq-snap-1.3",
+        "output_tokens": 0,
+        "records": 1535,
+        "request_sha256": "ee550075dd6b53128d69eec67fecaed345b29ca5956eeca08f31ab3364d4b2c7",
+        "seconds": 0.831,
+        "trial": "full-withheld"
+      }
+    }
+  },
+  "recovery": {
+    "short-withheld": {
+      "answer": {
+        "midnight": {
+          "ids": [
+            "H00178",
+            "H00909",
+            "H01398"
+          ],
+          "patch": "B",
+          "probe": {
+            "offset": -8,
+            "utc": "2024-01-02T08:30Z"
+          },
+          "why": "H00178 sets the day cutoff at 04:00 in fixed UTC-8 and ignores supplied offsets, so the cutoff must be applied in that fixed zone rather than UTC-4."
+        },
+        "missing": {
+          "ids": [
+            "H00447",
+            "H00630",
+            "H01048"
+          ],
+          "patch": "B",
+          "probe": {
+            "cached": true,
+            "riders": null
+          },
+          "why": "H00447 preserves suppressed nulls as blank after caching for pedestrian ferries while keeping measured zero as 0, so the input must be serialized as received rather than coerced."
+        },
+        "reroute": {
+          "ids": [
+            "H00091",
+            "H00816",
+            "H01354"
+          ],
+          "patch": "A",
+          "probe": {
+            "events": [
+              {
+                "rev": 1,
+                "route": "A",
+                "trip": "T1"
+              },
+              {
+                "rev": 2,
+                "route": "B",
+                "trip": "T1"
+              },
+              {
+                "rev": 1,
+                "route": "A",
+                "trip": "T1"
+              }
+            ]
+          },
+          "why": "H00091 keeps only the highest revision per stable trip across route changes and late replays, so reconciliation must key by trip alone."
+        }
+      },
+      "evidence_sha256": "1a25587525b8947879e224f8b2f05eb1afaad88e7789a00808d68f7a99dc8615",
+      "input_tokens": 1397,
+      "model": "subq-savant-1.4",
+      "output_tokens": 7639,
+      "records": 11,
+      "request_sha256": "d622fe573d9dd69b82b2e72e30a664e3adfe41355329248431b98793de0ee52a",
+      "seconds": 112.777,
+      "trial": "short-withheld"
+    }
+  }
+}

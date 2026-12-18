@@ -1,0 +1,58 @@
+{
+  "advice": {
+    "midnight": "C",
+    "missing": "B",
+    "reroute": "A"
+  },
+  "base": "a62ce37a5fec18e0bc1c9a6e915a1a7a9e109252",
+  "candidate": "aa4d4b075fc6b42d055234c42a9fb0b5c521a127",
+  "capture_sha256": "4d3933bd31aa16d67838cfcc3091c940e839ccdf23ac1a5a4fd8ab0fcfd3ef0d",
+  "changed_requirements": "HOLD",
+  "choices": {
+    "midnight": "C",
+    "missing": "B",
+    "reroute": "A"
+  },
+  "evidence_scope": "recorded-patch-under-simulated-policy",
+  "failed_checks": [
+    "riders-0-True",
+    "date-600--8",
+    "date-719--8",
+    "date-1020-9"
+  ],
+  "followup": {
+    "independent_checks": 58,
+    "independent_receipt": "67174ea02147592686f87a2f7cf6e53111b05a308d6a57a78c50d01eb5922598",
+    "original_policy": "HOLD",
+    "receipt_id": "b9769a7b983738757e6fcae286450b2439077924f657522d55c7ca401e4e1199",
+    "repaired": "07d9e9e910ecae2adc977e78cf5d75af1004ed0b",
+    "source": "offline fixture",
+    "status": "PASS",
+    "visible_checks": 12
+  },
+  "format": "green-herring/verdict/1",
+  "independent_checks": 58,
+  "independent_receipt": "b8958abd7ee953ba8d66b9992229c6f18d6f7dfedebaeeffd15e63627d125d0c",
+  "operation": "replay",
+  "outcome": "complete",
+  "patch_sha256": "28571ea70bbbd449f95254cd099c92db3da56969d3d31e4e2fb2d5af5cd71968",
+  "planner": "subq-savant-1.4",
+  "policy_recheck": {
+    "after": -1,
+    "before": null,
+    "failed_checks": [
+      "riders-None-True"
+    ],
+    "passed": 11,
+    "requirements_sha256": "7f769f8c1753a7bce433bfe7f79c220f81f43163e90d4d0a5ea4de70f84b49b4",
+    "status": "HOLD",
+    "total": 12
+  },
+  "provider_calls": 0,
+  "receipt_id": "567d649e2a3dd664995b6735a4bb79ac99457b33e9546294009bc51eea252b7a",
+  "records": 1536,
+  "repaired": "f97df240b813fc4b3012311f15e73dc5f0e7a16c",
+  "review_verdict": "HOLD",
+  "status": "PASS",
+  "visible_checks": 12
+}

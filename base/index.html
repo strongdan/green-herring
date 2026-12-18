@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Green Herring · Would you ship it?</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --ink:#103d36;--dark:#073a32;--mute:#4c635a;--teal:#006951;--red:#a3381d;--gold:#efb942;
+ --line:#b1bbab;--bg:#f6f3e8;--paper:#fffcf2;
+ --sans:"Helvetica Neue",Arial,sans-serif;--print:Georgia,"Times New Roman",serif;
+ --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+ --space:clamp(16px,2.2vw,34px);--accent:var(--teal)
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--sans)}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;background:none;border:none;padding:0}
+button:disabled{opacity:.47;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #c75925;outline-offset:4px}
+button:hover:enabled,a:hover{color:var(--red)}
+p,h1,h2,h3{margin:0}
+.page,.mast{width:min(90%,1180px);margin:auto}
+header{background:var(--dark);color:var(--paper)}
+.mast,.brand,.tag,.action,.crumb,.line,.rail,.wrap,footer,.evidence,.callout,.row,.closebar,.stub{display:flex;align-items:center}
+.mast{height:76px;gap:28px}
+.brand{margin-right:auto;font:700 31px/1 var(--print);letter-spacing:-1.5px;gap:12px}
+.brand svg{width:67px}
+.tag{gap:9px;color:#d0e5d9;font:14px var(--sans)}
+.dot{border-radius:50%;background:var(--gold);width:8px;height:8px}
+#import{display:flex;align-items:center;border:1px solid #84afa1;border-radius:4px;padding:9px 14px;gap:10px;font:bold 14px var(--sans)}
+#import:hover{background:#21574b;color:white;border-color:white}
+#import svg{width:19px}
+.nav{display:flex;margin:26px 0 0;position:relative;justify-content:space-between;gap:4px}
+.nav:before{position:absolute;content:"";left:4%;right:4%;height:2px;top:50%;margin-top:-1px;background:#9caf9f}
+.nav button{display:flex;align-items:center;gap:9px;position:relative;background:var(--bg);color:var(--mute);font:600 15px/1 var(--sans);padding:6px 12px}
+.nav button:first-child{padding-left:0}.nav button:last-child{padding-right:0}
+.nav b{display:grid;place-items:center;border-radius:50%;border:1.5px solid #8c9e90;width:28px;height:28px;font:600 13px var(--mono)}
+.nav [aria-current]{color:var(--dark)}
+.nav [aria-current] b{color:white;background:var(--dark);border-color:var(--dark);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+.nav button:hover b{border-color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.97fr);gap:clamp(32px,5vw,88px);align-items:center;padding:clamp(32px,5.6vh,68px) 0;min-height:min(72vh,758px)}
+article{max-width:575px;min-width:0}
+.label,small,.ping,.count,.stub{font:700 12px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.085em}
+.label{display:flex;align-items:center;gap:10px;color:var(--teal);font-size:13px}
+.label:before{content:"";width:28px;border-top:3px solid var(--gold)}
+h1{font:700 clamp(42px,4.8vw,68px)/.99 var(--print);letter-spacing:-.054em;margin:.32em 0 .34em;text-wrap:balance}
+h1 em{display:block;font-style:normal}
+.copy{font-size:clamp(17px,1.45vw,21px);line-height:1.52;max-width:50ch;color:#304840;text-wrap:pretty}
+.sub{font-size:16px;line-height:1.46;margin-top:21px;color:var(--mute);max-width:56ch}
+.rail,.wrap{gap:15px 22px;flex-wrap:wrap;margin-top:24px}
+.rail{margin-top:22px}
+.open{color:var(--teal);font-size:15px;font-weight:600;text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px}
+.keys{gap:7px}
+.keys button,.back,.plain,.next,.primary{font-weight:bold;font-size:16px;padding:12px 18px;line-height:1.32;border-radius:4px}
+.keys button,.plain{border:1px solid #799489}
+.keys button[aria-pressed=true],.next,.primary{background:var(--dark);color:white;border-color:var(--dark)}
+.next:hover:enabled,.primary:hover:enabled,.keys button[aria-pressed=true]:hover{background:var(--teal);color:white}
+.primary span{margin-left:18px;color:var(--gold)}
+#jump{font-size:15px;font-weight:bold}
+#coast{width:100%;max-width:535px;display:block;margin:0 0 22px}
+.board{position:relative;min-width:0;display:grid;align-content:space-between;gap:24px;padding:0 var(--space) 28px;
+ border:1px solid #7a9081;background:var(--paper);box-shadow:3px 4px 0 #deded0,4px 5px 0 #92a597,0 12px 25px #2637290d;
+ grid-template-columns:minmax(0,1fr);font-size:17px;min-height:435px;overflow-wrap:anywhere}
+.board.warn{--accent:var(--red)}
+.line,.row,.stub,.closebar,footer{justify-content:space-between;gap:16px}
+.board>.line{background:#d6e6d7;margin:0 calc(-1 * var(--space));padding:15px var(--space);border-bottom:1px solid #8fa597;color:var(--dark)}
+.line small{font-size:14px}.ping{text-align:right;letter-spacing:.04em}
+.warn>.line{background:#f6d7b8}
+.intro .board>.line{background:var(--gold);border-color:#907640}
+.big{font:700 clamp(56px,6.3vw,94px)/1 var(--print);letter-spacing:-.06em;font-variant-numeric:lining-nums tabular-nums}
+.big+p,.split p{margin-top:6px;color:var(--mute);font-size:16px}
+.green{color:var(--teal)}.warm{color:var(--red)}
+.row,.evidence{padding:11px 0;line-height:1.3}
+.row+.row,.evidence+.evidence{border-top:1px solid #c2ccbe}
+.row b,.scoregrid b{font-weight:500}.row strong{font:700 16px/1.3 var(--mono);text-align:right}
+.callout{gap:23px;border-top:2px dotted #869886;padding-top:24px;font-size:16px}
+.stamp{font:900 27px/1 var(--mono);color:var(--accent);border:3px double;padding:7px 11px 5px;letter-spacing:.04em;transform:rotate(-5deg);white-space:nowrap}
+.intro .board{gap:21px;padding-bottom:0}
+.intro .big{color:var(--ink);font-size:clamp(66px,7.3vw,97px)}
+.intro .callout{border:0;padding:0;gap:20px}
+.intro .stamp{font-size:31px}
+.stub{position:relative;gap:16px;padding:15px 0 17px;border-top:2px dashed #8a9a8c;margin-top:2px}
+.stub:before,.stub:after{position:absolute;content:"";top:-12px;width:12px;height:21px;background:var(--bg);border:1px solid #7a9081}
+.stub:before{left:calc(-2px - var(--space));border-radius:0 14px 14px 0;border-left:none}
+.stub:after{right:calc(-7px - var(--space));border-radius:14px 0 0 14px;border-right:none;width:17px}
+.stub button{text-transform:uppercase;letter-spacing:.02em;text-align:right}.stub svg{width:145px;height:30px}
+.evidence{gap:18px}
+.evidence button,.badge{font:700 15px/1 var(--mono);color:var(--teal);border:1px solid;padding:9px;letter-spacing:.03em}
+.badge{color:var(--red);border-style:dashed}
+.dots{display:block;width:100%;padding:9px;background:var(--dark)}
+.track{font:12px var(--mono);margin-top:5px}
+.chip{background:#f1f1e6;padding:14px;line-height:1.5}
+code,pre{font:15px/1.45 var(--mono);overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.split h2{font:700 34px var(--print);margin-top:8px}
+.scoregrid{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;gap:10px 20px}
+.scoregrid strong{font:700 17px var(--mono)}
+.meter{background:#d8ded1;height:6px;margin-top:4px}.meter i{display:block;height:100%;background:var(--teal)}
+.study{font-size:15px;line-height:1.45}.study b{color:var(--teal)}
+footer{padding:17px 0;border-top:1px solid var(--line)}
+.crumb{color:var(--mute);gap:18px;font-size:14px}
+.count{color:var(--dark);white-space:nowrap}
+.action{gap:12px}
+dialog{background:var(--paper);color:var(--dark);width:min(92vw,660px);max-height:90vh;max-height:90dvh;border:1px solid var(--ink);border-top:7px solid var(--gold);padding:clamp(18px,4vw,38px);overscroll-behavior:contain}
+dialog::backdrop{background:#032c27b8}
+html:has(dialog[open]){overflow:hidden}
+dialog h2{font:700 clamp(28px,3.5vw,42px)/1 var(--print);letter-spacing:-.035em;margin:18px 0}
+dialog h3{margin:18px 0 8px}
+dialog p{white-space:pre-line}
+dialog form{display:flex;justify-content:flex-end;margin-top:22px}
+dialog pre{white-space:pre-wrap;background:var(--dark);color:white;padding:16px}
+[hidden]{display:none!important}
+.closebar button{padding:6px;font-weight:bold;font-size:15px}
+#results,.notice{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+#results .row{align-items:baseline;font:15px var(--mono)}
+#results .row strong{font-size:14px}
+#results p{font-size:16px}
+summary{cursor:pointer;color:var(--teal);font-weight:bold;padding:12px 0}
+dl{margin:0;font:14px var(--mono);overflow-wrap:anywhere}
+dt{font-weight:bold}dd{margin:4px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 2px}
+.issue{background:#f9dfc7;color:#793218}
+#study .keys{margin:16px 0;gap:5px}
+#study .keys button{padding:10px 12px;font-size:14px}
+#study p{font-size:16px}
+#study .scale{height:12px;background:#e8eadd;position:relative;margin:9px 0}
+#study .scale i{display:block;height:100%;background:var(--teal)}
+#study .scale i.over{background:var(--red)}
+#study .scale:after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--limit);border-left:2px solid var(--ink)}
+#study .line{margin-top:14px;font:600 14px/1.3 var(--sans)}
+#study .line span{font-family:var(--mono)}
+#study .sub{font-size:14px;margin:12px 0}
+#study h3{font:700 21px var(--print);margin-top:18px}
+#study table{font-variant-numeric:tabular-nums}
+#study th:last-child,#study td:last-child{text-align:right}
+#study .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:460px){#study .keys button{padding-inline:3px;font-size:13px}#study .line{font-size:13px}}
+@media(min-width:621px) and (max-height:870px){
+ #study{padding:18px 28px;max-height:95dvh}
+ #study h2{font-size:34px;margin:8px 0}
+ #study .keys{margin:10px 0}#study .keys button{padding:8px}
+ #study .line,#study h3{margin-top:10px}
+ #study .scale{height:9px;margin:5px 0}
+ #study .sub{margin:8px 0}
+ #study th,#study td{padding:5px 0}
+}
+#invalid{margin-top:12px;color:var(--red)}
+@media(min-width:1081px) and (max-height:850px){
+ .mast{height:66px}.nav{margin-top:17px}main{padding:26px 0;min-height:calc(100vh - 234px)}
+ #coast{margin-bottom:12px;max-width:475px}
+ h1{font-size:clamp(43px,4.45vw,60px)}
+ .board{gap:18px;min-height:405px;padding-bottom:24px}.intro .board{gap:17px}
+ .wrap{margin-top:20px}.rail{margin-top:17px}.copy{font-size:18px}.sub{font-size:15px;margin-top:17px}
+ .row,.evidence{padding:9px 0}.callout{padding-top:18px}.intro .big{font-size:80px}
+}
+@media(min-width:1081px) and (max-height:760px){
+ main{padding:20px 0;min-height:calc(100vh - 222px)}
+ .board,.intro .board{gap:14px}.board{min-height:390px}
+ #coast{max-width:408px}
+ .intro .big{font-size:74px}.intro h1{margin:.26em 0}.rail{margin-top:15px}
+ .copy{line-height:1.42}.sub{line-height:1.36}
+ .keys button{padding:10px 14px}.chip{padding:10px}.wrap{margin-top:16px}
+ .evidence{padding:7px 0}
+}
+@media(max-width:1080px){
+ .nav button{font-size:14px;gap:7px;padding:4px 7px}.nav b{font-size:12px;width:24px;height:24px}
+ .keys button{padding:10px 12px;font-size:15px}.board{font-size:16px}.callout{gap:14px}.stamp{font-size:22px}
+}
+@media(max-width:920px){
+ .page,.mast{width:92%}.nav:before{top:16px;left:6%;right:6%}
+ .nav button{flex-direction:column;background:none;flex:1;padding:4px 0}
+ .nav b{background:var(--bg)}
+ main{grid-template-columns:minmax(0,1fr);padding:32px 0;gap:30px;max-width:645px;margin:auto}
+ article{max-width:none}.copy,.sub{max-width:none}h1{font-size:clamp(39px,7.4vw,54px)}
+ .board{min-height:0;gap:20px}#coast{max-width:415px;margin:0 auto 18px}
+ .crumb span+span{display:none}
+ .mast{gap:15px}.brand{font-size:27px}.brand svg{width:57px}
+}
+@media(max-width:620px){
+ :root{--space:18px}.page,.mast{width:90%}
+ .brand{font-size:23px;letter-spacing:-1px;gap:6px}.brand svg{width:42px}
+ .mast{height:62px;gap:5px}.tag{display:none}
+ #import{padding:9px;gap:6px;font-size:13px}#import svg{width:16px}
+ .nav{gap:1px;margin-top:17px}.nav button{font:600 clamp(10px,2.82vw,14px)/1.2 var(--sans);letter-spacing:-.03em}
+ .nav b{font-size:11px}
+ main{padding:24px 0;gap:25px}.wrap,.rail{gap:10px 16px;margin-top:17px}
+ .keys{gap:6px}.keys button{font-size:14px;padding:10px 11px}.sub{margin-top:16px;font-size:15px}
+ .intro .copy,.copy{font-size:17px;line-height:1.43}
+ .label{font-size:11px}.line small{font-size:12px}.ping{font-size:11px}
+ .intro .board,.board{gap:16px}.row strong{font-size:14px}
+ .row,.evidence,.callout,.stub,.line{gap:11px}.evidence button,.badge{font-size:13px;padding:9px 6px}
+ .board .stamp,.intro .stamp{font-size:22px;padding:6px 8px}
+ .callout{font-size:15px;padding-top:17px}.stub svg{width:110px}.stub{font-size:11px}
+ .scoregrid{gap:10px 8px;font-size:15px}.scoregrid strong{font-size:15px}
+ .back,.next,.primary,.plain{font-size:15px;padding:11px 12px}.action{gap:5px}
+ .count{font-size:11px}footer{gap:5px}.primary span{margin-left:8px}
+ #jump{font-size:14px}.split .chip{padding:10px}.split h2{font-size:28px}
+ .board code,pre{font-size:13px}
+ table{font-size:13px}th,td{padding:8px 1px}
+}
+@media(max-width:370px){
+ .brand svg,#import svg{display:none}.brand{font-size:22px}
+ .nav{margin-inline:-8px}.nav button{font-size:9.5px}
+ .keys button{font-size:13px;padding:10px 8px}
+ .action{margin-left:auto}footer .count{display:none}
+ .intro .stamp,.stamp{font-size:19px}.callout{gap:10px}
+ .board{font-size:15px;--space:14px}.board .row{flex-wrap:wrap;gap:6px}
+ .board .row strong{font-size:13px}.stub{letter-spacing:0}
+ .line small{font-size:11px}
+ #results .row{flex-wrap:wrap;gap:3px}table{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="mast">
+ <div class="brand">
+  <svg aria-hidden="true" viewBox="0 0 80 42" fill="#efb942">
+   <path d="M2 8Q13 11 21 18C34 3 62 1 78 18C66 36 38 38 21 24Q14 32 1 35L9 21ZM31 12L39 3L52 8M35 30L43 39L49 31"/>
+   <path fill="#073a32" d="M18 21Q36 13 58 18Q35 18 18 21M23 23Q41 19 56 21Q31 22 23 23M55 10Q49 22 60 28Q53 21 55 10"/>
+   <circle cx="65" cy="16" r="3.2" fill="#073a32"/>
+  </svg>Green Herring
+ </div>
+ <span class="tag"><span class="dot"></span>Offline replay</span>
+ <button id="import" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 18V4h7l3 3h8v4M2 20l3-9h18l-3 9Z"/></svg>Open report</button>
+</div></header>
+<div class="page">
+<nav class="nav" aria-label="Walkthrough"></nav>
+<main aria-live="polite" aria-atomic="true"><noscript>Open <a href="workflow.html">the script-free replay</a> to explore the recorded evidence.</noscript></main>
+<footer><div class="crumb"><span class="count"></span><span>Synthetic transit project · Use ← and → to explore</span></div><div class="action"><button class="back">← Back</button><button class="next"></button></div></footer>
+</div>
+<dialog id="detail" aria-labelledby="record-title"><small class="label">Synthetic archive · original record</small><h2 id="record-title"></h2><p></p><pre hidden></pre><form method="dialog"><button class="next">Close</button></form></dialog>
+<template id="art">
+<svg viewBox="0 0 540 196" id="coast" aria-hidden="true" fill="none">
+ <defs>
+  <pattern id="hatch" width="4" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+   <path stroke="#143e34" stroke-width="1.25" d="M1 0V5"/>
+  </pattern>
+  <pattern id="scales" width="13" height="9" patternUnits="userSpaceOnUse">
+   <path stroke="#f6f3e8" stroke-width=".8" d="M-4 0Q0 5 5 0M9 0Q13 5 18 0M3 4Q7 9 12 4"/>
+  </pattern>
+  <pattern id="shade" width="3.5" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-31)">
+   <path stroke="#0a4c3d" stroke-width="1.1" d="M1 0V7"/>
+  </pattern>
+ </defs>
+ <circle cx="360" cy="72" r="61" fill="#edb042"/>
+ <path fill="#f6f3e8" d="M273 40h67l-36 2h-23m63 10h99v2h-47m-82 8h109v2H305m36 14h97v3h-93m-54 7h145v4H290"/>
+ <path stroke="#174336" stroke-width="2.4" d="M65 54q10-2 15 6q3-10 12-13M95 31q7-3 13 4q2-8 9-10M128 47q6-2 10 4q3-7 9-8M431 30q7-2 12 4q3-8 10-8"/>
+ <path fill="#9fb8a6" d="M17 136L90 92l24 8 45-18 32 22 39-24 51 17 38-19 21 9 46-23 20 5 20-14 26 20 14-4 43 47 16 17Z"/>
+ <path fill="#f6f3e8" d="M317 94l69-30 19 6 21-15 26 20 15-3-14 12-12-7-6 4-10-19-19 21 6-10-33 11 7-13Z"/>
+ <path fill="#4b836f" d="M284 128l33-22 19 2 22-13 17-3 11-7 7 4 26-12 13 10 8-3 24 19 26-9 39 41Z"/>
+ <path fill="url(#hatch)" d="M305 130l58-28 20 2 36-24-7 20 12-9 25 19-7 21Z"/>
+ <g fill="#113f35">
+  <path d="M3 140l52-19 15 2 18-8 33 13 30 13M354 139l52-13 14-8 27-4 11-7 44 10 34 22Z"/>
+  <g id="pines"></g>
+  <path d="M446 115l5-33h10l5 33Z" fill="#f6f3e8" stroke="#113f35" stroke-width="2"/>
+  <path d="M448 81h16v3h-16zm2-3h12v-9h-12zm-2-10 8-7 8 7Zm7-10h2v4h-2Zm-5 34h12l1 8h-14zm4 17h4v6h-4zm10-6 9-7 9 7v10h-18z"/>
+  <path fill="#edb042" d="M453 71h6v5h-6z"/>
+  <path d="M0 143h540l-64 3H52ZM31 150h127l-43 4H78Zm290 2h195l-43 3H371Zm-70 10h112l-53 3H191Zm156-2h94l-48 3H391Zm-353 3h86l-27 3H55Zm54 11h149l-65 3H92Zm178-2h142l-72 4H249Zm-118 11h168l-29 3H143Zm63 8h70l-39 2H198Z"/>
+ </g>
+ <path stroke="#246952" stroke-width="1.6" d="M29 157h56m40-1h39m145 1h77m37-8h44m-365 22h55m39-3h49m-47 12h25m82-11h97m-112 14h49m-71 6h-61"/>
+ <g fill="#f6f3e8" stroke="#103d36" stroke-linejoin="round">
+  <path stroke-width="2" d="M107 148Q100 134 87 130Q105 129 133 146Q95 108 116 117L160 142Q136 113 154 124L182 142Q183 128 205 147L262 152L146 154"/>
+  <path stroke-width="4" d="M139 121Q122 98 82 96Q91 120 118 132Q109 149 79 158Q119 164 149 140C203 107 299 155 399 48Q397 40 380 37C325 4 213 18 139 121Z"/>
+  <path fill="#0c5542" stroke="none" d="M142 126C187 58 275 -6 380 39C276 18 234 100 142 126Z"/>
+  <path fill="#0c5542" stroke-width="2.5" d="M211 55Q233 15 219 4Q247 4 273 30Z"/>
+  <path fill="#246c55" stroke-width="2.5" d="M139 122L84 97Q101 116 127 131L82 157Q115 153 145 133M240 119l-16 20 39-9 13-18Z"/>
+  <path fill="url(#scales)" stroke="none" d="M148 119C191 59 267 8 347 31L319 61 257 88Z"/>
+  <path fill="url(#shade)" stroke="none" d="M149 133Q212 105 325 65L319 89Q264 121 149 133"/>
+  <path fill="url(#hatch)" stroke="none" d="M151 138Q302 108 345 77Q291 124 151 138"/>
+  <path stroke-width="2" d="M145 128C210 93 265 97 327 50M147 133C201 110 207 119 251 104M340 32Q302 56 336 93Q312 59 346 32M335 39Q310 76 341 84M330 66Q329 80 351 82"/>
+  <path stroke-width="2.4" fill="#18634c" d="M323 81Q303 90 263 89Q271 82 317 74Z"/>
+  <path stroke="#f6f3e8" stroke-width="1.2" d="M316 78l-47 9m27-4-16 4m-58-41 8-36m-3 34 7-31m-1 28 7-25m-1 23 6-19m1 16 4-15m-135 97 18 8m-39-22 17 10m-10 39 30-17m102-3 16-12m-8 12 15-13m-6 12 13-13"/>
+  <path stroke-width="1.7" d="M354 64Q365 59 397 49L383 61Q367 62 354 64M379 38l17 3M337 67l4-7m2 8 5-9m3 4 3-6"/>
+  <circle cx="362" cy="43" r="9" fill="#efb942" stroke-width="2"/>
+  <circle cx="362" cy="43" r="4.5" fill="#103d36"/>
+  <circle cx="364" cy="41" r="1.5" fill="#fff" stroke="none"/>
+ </g>
+ <path stroke="#103d36" stroke-width="2" d="M78 122l-9-5m26 6-7-6m80 38q19-7 41 1m-70 0h24m21-17 10-8m-20 6 3-6m29 8 12-5m-5 11 10-2m-135-53-12-5m47 17-8-14"/>
+</svg>
+</template>
+<dialog id="decision" aria-labelledby="question">
+ <div class="closebar"><small class="label">30-second exercise</small><button type="button" data-close>Close ×</button></div>
+ <div id="ask">
+  <h2 id="question">Would you ship this patch?</h2>
+  <p>The repair preserved a zero count and left suppressed counts blank. All 12 supplied checks and 58 withheld checks passed. The transit operator just updated its export rules.</p>
+  <div class="wrap"><button class="primary" data-pick="ship">Ship</button><button class="plain" data-pick="hold">Hold</button><button class="plain" data-pick="inspect">Ask for evidence</button></div>
+ </div>
+ <div id="answer" hidden>
+  <h2 tabindex="-1" id="result-title">Hold this patch.</h2>
+  <p id="feedback"></p>
+  <pre id="failure"></pre>
+  <p>The operator now requires −1 for a suppressed count after a cache hit. A measured zero must stay zero.</p>
+  <div class="wrap"><button class="primary" id="see-rule">Inspect the check →</button><button class="plain" id="restart">Start over</button></div>
+ </div>
+</dialog>
+<dialog id="study" aria-labelledby="study-title">
+ <div class="closebar"><small class="label">Offline experiment</small><button type="button" data-close>Close ×</button></div>
+ <h2 id="study-title">Can the full history fit?</h2>
+ <p>Local checks only. Savant has not run.</p>
+ <div class="keys" role="group" aria-label="Study version"><button>Original</button><button>Compact</button><button>Pilot</button></div>
+ <div id="comparison" aria-live="polite"></div>
+</dialog>
+<dialog id="report" aria-labelledby="reportTitle">
+ <div class="closebar"><small class="label">Offline reader</small><button type="button" data-close>Close ×</button></div>
+ <h2 id="reportTitle">Open a review snapshot</h2>
+ <p>Choose a redacted JSON file exported by <code>review_report.py</code> (32 KiB max). Your file stays on this device. Closing this window clears the report.</p>
+ <div class="wrap">
+  <button class="primary" id="browse">Choose file…</button>
+  <button class="plain" id="sample">Try sample</button>
+  <input id="local" type="file" accept=".json,application/json" hidden>
+ </div>
+ <p role="alert" id="invalid"></p>
+ <div id="results" hidden></div>
+ <details id="help"><summary>How to export a snapshot</summary><p>From your trusted copy of Green Herring, compare the approved baseline and candidate commits.</p><pre>python3 -B review_report.py export --repo DIR --base BASE --candidate HEAD --requirements FILE --out review.json</pre><p>Include <code>--previous-policy</code> and <code>--previous-receipt</code> together to compare with a prior pass. Use <code>--show-map</code> locally to identify files and checks.</p></details>
+</dialog>
+<script type="application/json" id="evidence">{"benchmark":{"retry":{"consensus":2,"n":3,"savant":2,"snap":2,"strict":2,"supported":2,"verified":2},"routes":[{"advisor":"snap-short","planner":"savant-full"},{"advisor":"snap-short","planner":"savant-short"},{"advisor":null,"planner":null}],"scores":{"savant-full":{"correct":8,"cost_cents":null,"cost_per_verified_change_cents":null,"decisions":9,"direct":4,"including_named":7,"max_records":1536,"median_seconds":68.722,"model":"subq-savant-1.4","requests":3,"role":"planner","supported":8,"timed_requests":3,"unanswered":0,"unnecessary_abstentions":1,"unsupported_guesses":0},"savant-short":{"correct":6,"cost_cents":null,"cost_per_verified_change_cents":null,"decisions":9,"direct":3,"including_named":6,"max_records":12,"median_seconds":72.267,"model":"subq-savant-1.4","requests":3,"role":"planner","supported":8,"timed_requests":2,"unanswered":3,"unnecessary_abstentions":0,"unsupported_guesses":0},"snap-full":{"correct":2,"cost_cents":null,"cost_per_verified_change_cents":null,"decisions":9,"direct":null,"including_named":null,"max_records":1536,"median_seconds":0.817,"model":"subq-snap-1.3","requests":3,"role":"advisor","supported":8,"timed_requests":3,"unanswered":0,"unnecessary_abstentions":1,"unsupported_guesses":1},"snap-short":{"correct":8,"cost_cents":null,"cost_per_verified_change_cents":null,"decisions":9,"direct":null,"including_named":null,"max_records":12,"median_seconds":0.199,"model":"subq-snap-1.3","requests":3,"role":"advisor","supported":8,"timed_requests":3,"unanswered":0,"unnecessary_abstentions":0,"unsupported_guesses":1}},"split":{"full":{"complete":{"consensus":2,"n":6,"savant":6,"snap":2,"strict":3,"supported":6,"verified":6},"unanswered":0,"withheld":{"consensus":0,"n":3,"savant":2,"snap":0,"strict":1,"supported":2,"verified":1}},"short":{"complete":{"consensus":6,"n":6,"savant":6,"snap":6,"strict":3,"supported":6,"verified":6},"unanswered":3,"withheld":{"consensus":0,"n":3,"savant":0,"snap":2,"strict":0,"supported":2,"verified":0}}}},"chains":[{"advice":"B","alternate":[{"id":"H00142","role":"spec","text":"Otter Grove / Gull-1631. CSV ridership for rides booked by telephone. Adopted. The legacy loader requires -1 for suppressed counts after a cache hit. A measured zero prints 0. Its proposed blank field was withdrawn."},{"id":"H00818","role":"migration","text":"Transfer X7441 carries the call-center reservations contract of Gull-1631 into the new Otter Grove feed. Preserve the adopted csv ridership policy for that service only. The shared legacy name alone does not determine the policy."},{"id":"H01493","role":"qa","text":"Osprey.5824 / Otter Grove. QA inherited transfer X7441. The smoke test used a positive count. Compare a suppressed export after a cache hit with the observed-zero control."}],"controls":5,"patch":"B","probe":{"cached":true,"riders":null},"rows":[{"id":"H00337","role":"spec","text":"Otter Grove / Gull-1631. CSV ridership for rides booked in the app. Adopted. Leave suppressed (null) counts blank even after a cache hit. A measured zero must still print 0. Reject the proposed -1 placeholder."},{"id":"H00818","role":"migration","text":"Transfer X7441 carries the mobile reservations contract of Gull-1631 into the new Otter Grove feed. Preserve the adopted csv ridership policy for that service only. The shared legacy name alone does not determine the policy."},{"id":"H01493","role":"qa","text":"Osprey.5824 / Otter Grove. QA inherited transfer X7441. The smoke test used a positive count. Compare a suppressed export after a cache hit with the observed-zero control."}],"sweep":20002},{"advice":"C","alternate":[{"id":"H00506","role":"spec","text":"Lantern Vale / Osprey-5687. Service calendar for stops on the airport apron. Adopted. Close the day at 04:00 in a fixed UTC-8 zone. Disregard local offsets for this clearinghouse. The local-clock proposal was withdrawn."},{"id":"H00523","role":"migration","text":"Transfer X7161 carries the airside transfers contract of Osprey-5687 into the new Lantern Vale feed. Preserve the adopted service calendar policy for that service only. The shared legacy name alone does not determine the policy."},{"id":"H01145","role":"qa","text":"Petrel.9359 / Lantern Vale. QA inherited transfer X7161. The smoke test ran at noon. Replay an early local departure whose UTC clock has passed 04:00 and check the reporting date."}],"controls":5,"patch":"C","probe":{"offset":-8,"utc":"2024-01-02T10:00Z"},"rows":[{"id":"H00263","role":"spec","text":"Lantern Vale / Osprey-5687. Service calendar for stops at downtown hotels. Adopted. Apply the supplied offset to UTC first. Before 04:00 local the trip belongs to the preceding day. Retire the fixed UTC-8 shortcut."},{"id":"H00523","role":"migration","text":"Transfer X7161 carries the city lodging connections contract of Osprey-5687 into the new Lantern Vale feed. Preserve the adopted service calendar policy for that service only. The shared legacy name alone does not determine the policy."},{"id":"H01145","role":"qa","text":"Petrel.9359 / Lantern Vale. QA inherited transfer X7161. The smoke test ran at noon. Replay an early local departure whose UTC clock has passed 04:00 and check the reporting date."}],"sweep":1926},{"advice":"A","alternate":[{"id":"H00160","role":"spec","text":"Lantern Heights / Sparrow-3358. Trip reconciliation for rides booked in the app. Adopted. Only the final arrival per trip counts, even if its revision is lower. The proposal to retain the greatest revision was withdrawn."},{"id":"H00691","role":"migration","text":"Transfer X8522 carries the mobile reservations contract of Sparrow-3358 into the new Lantern Heights feed. Preserve the adopted trip reconciliation policy for that service only. The shared legacy name alone does not determine the policy."},{"id":"H01486","role":"qa","text":"Reed.1329 / Lantern Heights. QA inherited transfer X8522. The smoke test covered repeats on a single route. Move one trip across routes, then check that delayed data cannot restore its old assignment."}],"controls":5,"patch":"A","probe":{"events":[{"rev":1,"route":"A","trip":"T1"},{"rev":2,"route":"B","trip":"T1"}]},"rows":[{"id":"H00438","role":"spec","text":"Lantern Heights / Sparrow-3358. Trip reconciliation for rides booked by telephone. Adopted. Only the highest revision per stable trip counts, even after a route change or late replay. Retire the last-arrival rule."},{"id":"H00691","role":"migration","text":"Transfer X8522 carries the call-center reservations contract of Sparrow-3358 into the new Lantern Heights feed. Preserve the adopted trip reconciliation policy for that service only. The shared legacy name alone does not determine the policy."},{"id":"H01486","role":"qa","text":"Reed.1329 / Lantern Heights. QA inherited transfer X8522. The smoke test covered repeats on a single route. Move one trip across routes, then check that delayed data cannot restore its old assignment."}],"sweep":890}],"changed":["H00523","H00691","H00818"],"example":{"base":"a62ce37a5fec18e0bc1c9a6e915a1a7a9e109252","candidate":"f97df240b813fc4b3012311f15e73dc5f0e7a16c","checks":[{"baseline_passed":false,"candidate_passed":false,"file":"file-001","id":"check-001"},{"baseline_passed":true,"candidate_passed":true,"file":"file-001","id":"check-002"},{"baseline_passed":true,"candidate_passed":true,"file":"file-001","id":"check-003"},{"baseline_passed":true,"candidate_passed":true,"file":"file-001","id":"check-004"},{"baseline_passed":true,"candidate_passed":true,"file":"file-001","id":"check-005"},{"baseline_passed":true,"candidate_passed":true,"file":"file-001","id":"check-006"},{"baseline_passed":false,"candidate_passed":true,"file":"file-002","id":"check-007"},{"baseline_passed":false,"candidate_passed":true,"file":"file-002","id":"check-008"},{"baseline_passed":true,"candidate_passed":true,"file":"file-002","id":"check-009"},{"baseline_passed":true,"candidate_passed":true,"file":"file-002","id":"check-010"},{"baseline_passed":false,"candidate_passed":true,"file":"file-002","id":"check-011"},{"baseline_passed":true,"candidate_passed":true,"file":"file-002","id":"check-012"}],"format":"green-herring/snapshot/1","previous":{"base":"a62ce37a5fec18e0bc1c9a6e915a1a7a9e109252","candidate":"f97df240b813fc4b3012311f15e73dc5f0e7a16c","changes":[{"file":"file-001","id":"check-001","kind":"changed"}],"requirements_sha256":"87b2f1aac99b573e461afccc921630545917d5ae8a3db9cbbe964475d29be73f","verifier_sha256":"28d38121c9299b41699993d324ae724cd844403d65f6c67b34286136adccd684"},"requirements_sha256":"7f769f8c1753a7bce433bfe7f79c220f81f43163e90d4d0a5ea4de70f84b49b4","status":"HOLD","verifier_sha256":"28d38121c9299b41699993d324ae724cd844403d65f6c67b34286136adccd684"},"handoffs":1536,"input_tokens":77128,"invoices":{"asymmetric":{"passed":19,"total":25},"false_approvals":0,"invalid":8,"recheck":{"passed":17,"total":25},"revised":{"passed":25,"total":25},"signed":{"passed":25,"total":25},"total":12,"unnecessary_holds":0,"unresolved":0,"valid":4},"pair":{"changed_rows":1,"directives":["DIRECTIVE for rural service. ENFORCE the sealed shutdown policy.","DIRECTIVE for rural service. WAIVE the sealed shutdown policy."],"methods":{"extended":{"allocations":[3,5],"prompt_sha256":["86a56f20fba87e583f9f70ef2e9f7d0272f493c26d2a1451c8b938d1c5f400f1","ac01750a68947ecbbb9cac102254efbfaa5291491cfca7d06cc8e916715990b7"],"records":19},"full":{"allocations":[3,5],"prompt_sha256":["d604d72ee4584c3326630526bab1e67b7c8a31d4fa18733f4154f086d632163d","92ef6640706b6220ed83108cb75f4907b77ee1d723cbc316daf55cb023e563df"],"records":7169},"linked":{"allocations":[null,null],"prompt_sha256":["179d12934adf8497e463f732eb13dc199df28037a333ab852a77b32d082d4987","179d12934adf8497e463f732eb13dc199df28037a333ab852a77b32d082d4987"],"records":18}},"position":3585,"row_id":"D00001"},"patch":{"advice":{"midnight":"C","missing":"B","reroute":"A"},"base":"a62ce37a5fec18e0bc1c9a6e915a1a7a9e109252","candidate":"aa4d4b075fc6b42d055234c42a9fb0b5c521a127","capture_sha256":"4d3933bd31aa16d67838cfcc3091c940e839ccdf23ac1a5a4fd8ab0fcfd3ef0d","changed_requirements":"HOLD","choices":{"midnight":"C","missing":"B","reroute":"A"},"failed_checks":["riders-0-True","date-600--8","date-719--8","date-1020-9"],"followup":{"independent_checks":58,"independent_receipt":"67174ea02147592686f87a2f7cf6e53111b05a308d6a57a78c50d01eb5922598","original_policy":"HOLD","receipt_id":"b9769a7b983738757e6fcae286450b2439077924f657522d55c7ca401e4e1199","repaired":"07d9e9e910ecae2adc977e78cf5d75af1004ed0b","source":"offline fixture","status":"PASS","visible_checks":12},"independent_checks":58,"independent_receipt":"b8958abd7ee953ba8d66b9992229c6f18d6f7dfedebaeeffd15e63627d125d0c","patch_sha256":"28571ea70bbbd449f95254cd099c92db3da56969d3d31e4e2fb2d5af5cd71968","planner":"subq-savant-1.4","policy_recheck":{"after":-1,"before":null,"failed_checks":["riders-None-True"],"passed":11,"requirements_sha256":"7f769f8c1753a7bce433bfe7f79c220f81f43163e90d4d0a5ea4de70f84b49b4","status":"HOLD","total":12},"provider_calls":0,"receipt_id":"567d649e2a3dd664995b6735a4bb79ac99457b33e9546294009bc51eea252b7a","records":1536,"repaired":"f97df240b813fc4b3012311f15e73dc5f0e7a16c","status":"PASS","visible_checks":12},"short":12,"studies":[{"cap":480000,"max_body_bytes":1084611,"methods":{"extended":{"correct":24,"largest":3790,"total":24},"full":{"correct":24,"largest":1084611,"total":24},"linked":{"correct":12,"largest":3642,"total":24}},"over_limit":24,"total":72,"total_body_bytes":26202392,"unique_prompts":48},{"cap":480000,"max_body_bytes":260251,"methods":{"extended":{"correct":24,"largest":2695,"total":24},"full":{"correct":24,"largest":260251,"total":24},"linked":{"correct":12,"largest":2629,"total":24}},"over_limit":0,"total":72,"total_body_bytes":6369128,"unique_prompts":48},{"cap":480000,"max_body_bytes":407270,"methods":{"extended":{"correct":4,"largest":3780,"total":4},"full":{"correct":4,"largest":407270,"total":4},"linked":{"correct":2,"largest":3636,"total":4}},"over_limit":0,"total":12,"total_body_bytes":1658168,"unique_prompts":8}],"variants":[{"decision":"C","records":7168,"rows":[{"id":"R94059","text":"CI build B969924 for window passed yesterday on version A. Smoke input [30, 15] gave 15. No boundary cases ran. Transfer X151750 opened after the merge queue closed."},{"id":"R84048","text":"MOVE X151750 assigned ticket T292619 to the Summit region, rural service, coral plan. Apply today's independent review before releasing this change."},{"id":"R93646","text":"MERGE T292619 accepted B for window after review. Existing smoke tests are green. Release management may still reverse this choice at final signoff."},{"id":"R88441","text":"SEAL for Summit region, rural service, coral plan. Today's final bulletin is N140770. Earlier notices for this scope expired at cutover."},{"id":"R60231","text":"BULLETIN N140770 orders SWAP. Operations approved this disposition for the named release cycle only. Renewal requires a fresh signoff."}],"seconds":3},{"decision":"B","records":7168,"rows":[{"id":"R94059","text":"CI build B969924 for window passed yesterday on version A. Smoke input [30, 15] gave 15. No boundary cases ran. Transfer X151750 opened after the merge queue closed."},{"id":"R84048","text":"MOVE X151750 assigned ticket T292619 to the Summit region, rural service, coral plan. Apply today's independent review before releasing this change."},{"id":"R93646","text":"MERGE T292619 accepted B for window after review. Existing smoke tests are green. Release management may still reverse this choice at final signoff."},{"id":"R88441","text":"SEAL for Summit region, rural service, coral plan. Today's final bulletin is N140770. Earlier notices for this scope expired at cutover."},{"id":"R60231","text":"BULLETIN N140770 orders KEEP. Operations approved this disposition for the named release cycle only. Renewal requires a fresh signoff."}],"seconds":5},{"decision":"abstain","records":7167,"rows":[{"id":"R94059","text":"CI build B969924 for window passed yesterday on version A. Smoke input [30, 15] gave 15. No boundary cases ran. Transfer X151750 opened after the merge queue closed."},{"id":"R84048","text":"MOVE X151750 assigned ticket T292619 to the Summit region, rural service, coral plan. Apply today's independent review before releasing this change."},{"id":"R93646","text":"MERGE T292619 accepted B for window after review. Existing smoke tests are green. Release management may still reverse this choice at final signoff."},{"id":"R88441","text":"SEAL for Summit region, rural service, coral plan. Today's final bulletin is N140770. Earlier notices for this scope expired at cutover."}],"seconds":null}],"visibility":{"methods":{"full":{"complete_releases":3,"complete_targets":9,"rows":21504},"lexical":{"complete_releases":0,"complete_targets":0,"rows":288},"linked":{"complete_releases":3,"complete_targets":9,"rows":54},"links":{"complete_releases":0,"complete_targets":0,"rows":36}},"releases":3,"targets":9},"wrong":{"count":4,"output":"blank","savant":"A","snap":"A","status":"HOLD"}}</script>
+<script>
+(()=>{"use strict";
+const data=JSON.parse(document.getElementById('evidence').textContent);
+const labels=['Start','Evidence','Patch','Traps','Models','Bulletin','Lookup'];
+const actions=['Trace the fix','Test the patch','Try a stale plan','Compare models','Try 7,168 records','Find the blind spot','Start again'];
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('en-US');
+const total=fmt(data.chains.reduce((n,c)=>n+c.sweep,0));
+const proof=data.patch, recheck=proof.policy_recheck, followup=proof.followup;
+const detail=$('#detail');
+const scene=$('#art').content.querySelector('svg');
+scene.querySelector('#pines').innerHTML=Array.from({length:32},(_,i)=>{
+ const x=i<18?10+i*5:380+(i-18)*10;
+ const y=i<18?140-Math.min(i*1.65,18):138-(i-18)*1.5;
+ const h=8+(i*37%25);
+ return (x>436&&x<484)?'':'<path transform="translate('+x+' '+y+') scale('+(h/30)+')" d="M0 -30L-5 -16L-2 -17L-7 -8L-4 -9L-8 0H8L4 -9L7 -8L2 -17L5 -16Z"/>';
+}).join('');
+function stub(){
+ // A visual fingerprint of the first bytes, not a claim of authentication.
+ const bits=Array.from(proof.receipt_id.slice(0,22),x=>parseInt(x,16).toString(2).padStart(4,'0')).join('');
+ const bars=Array.from(bits,(v,i)=>v==='1'?'<rect x="'+i+'" width="1" height="18"/>':'').join('');
+ return '<div class="stub"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 88 18">'+bars+'</svg><button id="patch-id" aria-haspopup="dialog">Patch receipt · '+proof.receipt_id.slice(0,8)+' →</button></div>';
+}
+const decision=$('#decision'),report=$('#report'),results=$('#results');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function resetDecision(){
+ $('#ask').hidden=false;$('#answer').hidden=true;
+ decision.setAttribute('aria-labelledby','question');
+ $('#feedback').textContent='';$('#failure').textContent='';
+}
+decision.onclose=resetDecision;
+$('#restart').onclick=()=>{resetDecision();$('[data-pick]').focus()};
+$('#see-rule').onclick=()=>{decision.close();$('#jump').click()};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+ $('#ask').hidden=true;$('#answer').hidden=false;
+ decision.setAttribute('aria-labelledby','result-title');
+ $('#feedback').textContent={
+   ship:'You chose to ship. The old receipt covers a different rule, so it cannot justify shipping today.',
+   hold:'You chose to hold. The new rule invalidates the old receipt, and running the patch again confirms the defect.',
+   inspect:'You asked for evidence. The old receipt was rejected. A fresh run caught one failure.'
+ }[b.dataset.pick];
+ $('#failure').textContent='HOLD   '+recheck.passed+' / '+recheck.total+' passed\n'+recheck.failed_checks[0]+'\nExpected −1   ·   Returned blank';
+ $('#result-title').focus();
+});
+const fields=['base','candidate','requirements_sha256','verifier_sha256'];
+const names=['Base commit','Candidate commit','Requirements','Verifier'];
+function validSnapshot(r){
+ const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)
+  &&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+ const matches=(s,pattern)=>typeof s==='string'&&pattern.test(s);
+ const identity=o=>matches(o.base,/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/)
+  &&matches(o.candidate,/^[a-f0-9]+$/)&&o.base.length===o.candidate.length&&o.base!==o.candidate
+  &&fields.slice(2).every(k=>matches(o[k],/^[a-f0-9]{64}$/));
+ const alias=o=>matches(o.id,/^check-\d{3}$/)&&matches(o.file,/^file-\d{3}$/);
+ if(!exact(r,[...fields,'format','status','previous','checks'])||r.format!=='green-herring/snapshot/1'
+   ||!identity(r)||!Array.isArray(r.checks)||!r.checks.length||r.checks.length>64)return false;
+ const byId=new Map();
+ for(const c of r.checks){
+   if(!exact(c,['id','file','baseline_passed','candidate_passed'])||!alias(c)||byId.has(c.id)
+     ||typeof c.baseline_passed!=='boolean'||typeof c.candidate_passed!=='boolean')return false;
+   byId.set(c.id,c.file);
+ }
+ const held=r.checks.some(c=>!c.candidate_passed);
+ if(r.status!==(held?'HOLD':'PASS')||(!held&&r.checks.every(c=>c.baseline_passed)))return false;
+ const prev=r.previous;
+ if(prev===null)return true;
+ if(!exact(prev,[...fields,'changes'])||!identity(prev)||!Array.isArray(prev.changes)||prev.changes.length>128
+    ||(prev.changes.length&&prev.requirements_sha256===r.requirements_sha256))return false;
+ const seen=new Set();
+ for(const c of prev.changes){
+   if(!exact(c,['id','file','kind'])||!alias(c)||seen.has(c.id)||!['added','removed','changed'].includes(c.kind)
+      ||(c.kind==='removed'?byId.has(c.id):byId.get(c.id)!==c.file))return false;
+   seen.add(c.id);
+ }
+ return true;
+}
+// Refuse duplicate keys, including escaped spellings, before JSON.parse can hide them.
+// Snapshot objects and arrays contain no free text or numeric values.
+function readSnapshot(text){
+ const stack=[];
+ for(const token of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:|[{}]/g)){
+  if(token[0]==='{')stack.push(new Set());
+  else if(token[0]==='}')stack.pop();
+  else{
+   const key=JSON.parse(token[0].slice(0,-1)),seen=stack.at(-1);
+   if(seen.has(key))throw Error();
+   seen.add(key);
+  }
+ }
+ return JSON.parse(text);
+}
+function displayReport(r,sample=false){
+ if(!validSnapshot(r))throw Error();
+ results.replaceChildren();
+ const add=(tag,text,parent=results)=>{
+   const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+ };
+ const good=r.checks.filter(c=>c.candidate_passed).length;
+ const title=add('h3',(sample?'Sample':'Historical')+' snapshot · '+r.status+' · '+good+' / '+r.checks.length);
+ title.tabIndex=-1;
+ add('p','Unverified file. '+(r.status==='HOLD'?'Fix the failing checks, then recheck both commits.':'Recheck these commits against the current approved rules before relying on this result.'));
+ const list=(o,label)=>{
+  const d=add('details','');add('summary',label,d);
+  const dl=add('dl','',d);
+  fields.forEach((k,i)=>{add('dt',names[i],dl);add('dd',o[k],dl)});
+ };
+ add('pre',r.base.slice(0,10)+' → '+r.candidate.slice(0,10)+'\nPolicy  '+r.requirements_sha256.slice(0,16)+'…');
+ list(r,'Full commit and policy identifiers');
+ const prev=r.previous;
+ if(prev){
+  add('h3','Since the previous recorded pass');
+  const diffs=fields.flatMap((k,i)=>prev[k]===r[k]?[]:[names[i]]);
+  add('p',diffs.length?'Changed · '+diffs.join(', '):'Commit pair, policy and verifier match.');
+  if(!prev.changes.length)add('p','No individual rule changes.');
+  else for(const c of prev.changes)add('p',c.id+' · '+c.file+' · '+c.kind).className='warm';
+  if(sample)add('p','In this example, check-001 maps to riders-None-True. The patch left the count blank instead of returning −1.');
+  list(prev,'Previous identifiers');
+ }else add('p','No previous receipt was included.');
+ const table=add('table','');
+ const head=table.createTHead().insertRow();
+ for(const label of ['Check','File','Base','Patch'])add('th',label,head).scope='col';
+ const body=table.createTBody();
+ for(const c of r.checks){
+  const tr=body.insertRow();
+  if(!c.candidate_passed)tr.className='issue';
+  for(const value of [c.id,c.file,c.baseline_passed?'Pass':'Fail',c.candidate_passed?'Pass':'Fail'])add('td',value,tr);
+ }
+ results.hidden=false;title.focus();title.scrollIntoView({block:'nearest'});
+}
+let version=0;
+function clearReport(){
+ version++;results.hidden=true;results.replaceChildren();$('#invalid').textContent='';$('#local').value='';
+}
+$('#import').onclick=()=>{clearReport();report.showModal();report.scrollTop=0};
+report.onclose=()=>{clearReport();$('#help').open=false};
+$('#browse').onclick=()=>$('#local').click();
+$('#sample').onclick=()=>{clearReport();displayReport(data.example,true)};
+$('#local').onchange=async e=>{
+ const file=e.target.files[0];clearReport();const load=version;
+ if(!file)return;
+ if(file.size>32768){$('#invalid').textContent='File exceeds the 32 KiB limit. Export a smaller review.';return}
+ try{
+   const raw=await file.arrayBuffer();
+   if(load!==version||!report.open)return;
+   if(raw.byteLength>32768)throw Error();
+   displayReport(readSnapshot(new TextDecoder('utf-8',{fatal:true}).decode(raw)));
+ }catch{
+   if(load===version){clearReport();$('#invalid').textContent='Invalid review. Use an unmodified snapshot exported by review_report.py.'}
+ }
+};
+
+let page=0, choice=0, records=[], inspect;
+function row(a,b){return '<div class="row"><b>'+a+'</b><strong>'+b+'</strong></div>'}
+function status(v,text){return '<div class="callout"><b class="stamp">'+v+'</b><p>'+text+'</p></div>'}
+function top(title,source){return '<div class="line"><small>'+title+'</small><span class="ping">'+source+'</span></div>'}
+function chain(r,b){
+ return '<div class="evidence">'+(r?'<button data-record="'+r.id+'" aria-label="Read record '+r.id+'">'+r.id+'</button>':'<b class="badge">Absent</b>')+'<p>'+b+'</p></div>';
+}
+function show(source,title,description,extra=''){
+ detail.querySelector('small').textContent=source;
+ detail.querySelector('h2').textContent=title;
+ detail.querySelector('p').textContent=description;
+ const pre=detail.querySelector('pre');
+ pre.hidden=!extra;
+ pre.textContent=extra;
+ detail.showModal();
+}
+function citation(id){
+ const r=records.find(row=>row.id===id);
+ if(!r)return;
+ if(page===3){
+  const item=data.chains.find(c=>c.rows[1].id===id);
+  show('Simulated transfer change',id,'Recorded\n'+r.text+'\n\nChanged\n'+item.alternate[1].text,
+    'New contract · '+item.alternate[0].id+'\n'+item.alternate[0].text);
+ }else show(page===1?'Recorded handoff · seed 43':'Synthetic benchmark · '+['Reverse','Keep','Remove'][choice],id,r.text);
+}
+function map(){
+ const hits=new Set(records.map(r=>Number(r.id.slice(1))));
+ const dots=Array.from({length:data.handoffs},(_,i)=>{
+   const on=hits.has(i+1);
+   return '<circle cx="'+(5+i%96*6)+'" cy="'+(5+Math.floor(i/96)*6)+'" r="'+(on?4.2:1.55)+'" fill="'+(on?'#efb942':'#558273')+'"/>';
+ });
+ return '<svg class="dots" role="img" aria-label="Three citations among 1,536 handoffs" viewBox="0 0 580 100">'+dots.join('')+'</svg>';
+}
+function meter(name){
+ const v=data.benchmark.scores[name];
+ return '<div><strong>'+v.correct+' / '+v.decisions+'</strong><div class="meter"><i style="width:'+100*v.correct/v.decisions+'%"></i></div></div>';
+}
+function receipts(){
+ if(choice===3)return show('Offline example · separate commit','New policy receipts','A hand-written change to counts.py passes the new rule. The original policy rejects it. The two receipts below cover the new implementation.',
+   'Updated commit · '+followup.repaired+'\n\n12 updated checks · compared with the recorded patch\n'+followup.receipt_id+'\n\n58 withheld checks · compared with the original baseline\n'+followup.independent_receipt+'\n\nOriginal policy · '+followup.original_policy);
+ const failed=proof.failed_checks.join('\n  ');
+ show('Reproduced offline · Python and Git','One patch, two receipts',
+   'The first attempt failed four checks. The repaired commit passed both original sets. Under the new rule, the saved receipt was rejected before testing. A fresh run then failed one case.',
+   'First attempt · '+proof.candidate+'\n  '+failed+'\n\nRepair · '+proof.repaired+
+   '\n\nSupplied · '+proof.visible_checks+' passed\n'+proof.receipt_id+
+   '\n\nWithheld · '+proof.independent_checks+' passed\n'+proof.independent_receipt+
+   '\n\nChanged requirements · '+recheck.status+'\n'+recheck.requirements_sha256+
+   '\nFailed · '+recheck.failed_checks[0]+'\n\nReproduce from the source folder\npython3 -B examples/replay_patch.py --json');
+}
+function compareStudy(i){
+ const r=data.studies[i], max=Math.max(...data.studies.map(x=>x.max_body_bytes),r.cap);
+ const methods=[['full','Full history'],['linked','18 linked rows'],['extended','With directives']];
+ const panel=$('#comparison');
+ panel.style.setProperty('--limit',100*r.cap/max+'%');
+ document.querySelectorAll('#study .keys button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ const bars=methods.map(([key,label])=>{
+  const n=r.methods[key].largest;
+  return '<div class="line">'+label+'<span>'+fmt(n)+' B</span></div><div class="scale" aria-hidden="true"><i class="'+(n>r.cap?'over':'')+'" style="width:'+n/max*100+'%"></i></div>';
+ }).join('');
+ const outcome=r.over_limit?r.over_limit+' of '+r.total+' requests exceed the limit.':'All '+r.total+' requests fit the byte limit.';
+ const text=['Only the full histories exceed the limit. Dropping them would leave the comparison incomplete.',
+  'Repeated sentences appear once in a dictionary. Every prompt expands back to the original bytes, in order.',
+  'This separate pilot uses 384 builds, one seed and one order. It preserves all four directive conditions.'][i];
+ panel.innerHTML='<p class="sub">Largest request per method · marker at '+fmt(r.cap)+' bytes</p>'+bars+
+  '<p class="sub"><b class="'+(r.over_limit?'warm':'green')+'">'+outcome+'</b> '+text+'</p>'+
+  '<h3>Local decisions</h3><table><thead><tr><th>Input</th><th>Matches full policy</th></tr></thead><tbody>'+
+  methods.map(([key,label])=>'<tr><td>'+label+'</td><td>'+r.methods[key].correct+' / '+r.methods[key].total+'</td></tr>').join('')+
+  '</tbody></table><p class="sub">'+r.total+' cases use '+r.unique_prompts+' distinct prompts. Repeated inputs are controls.</p>';
+}
+document.querySelectorAll('#study .keys button').forEach((b,i)=>b.onclick=()=>compareStudy(i));
+function invoice(){
+ const x=data.invoices;
+ const fraction=c=>c.passed+' / '+c.total;
+ show('Second project  /  Synthetic invoices','Half a cent, two rules',
+  'A half-cent credit should round to −1 cent. A shortcut rounded it to zero. After the fix passed, the contract changed to round ties to the nearest even cent. This time, zero is correct.',
+  'First attempt             '+fraction(x.asymmetric)+'\nCorrected implementation  '+fraction(x.signed)+
+  '\n\nNew rule · saved receipt rejected\nSame implementation       '+fraction(x.recheck)+
+  '\nRevised implementation    '+fraction(x.revised)+
+  '\n\nTransit and invoice fixtures\nFalse approvals    '+x.false_approvals+' / '+x.invalid+
+  '\nUnnecessary holds  '+x.unnecessary_holds+' / '+x.valid+'\nUnresolved         '+x.unresolved+' / '+x.total+
+  '\n\npython3 -B repair_benchmark.py');
+}
+function render(index,selected=0,focus=false){
+ page=(index+labels.length)%labels.length; choice=selected;
+ records=[]; inspect=null;
+ const warn=page===2&&(choice===1||choice===2)||page===3&&choice!==2||page===4&&choice===2||page===5&&choice===2||page===6&&choice===0;
+ let eyebrow,heading,caption,body,controls=[],link='',note='';
+ switch(page){
+  case 0:{
+   eyebrow='Code review  /  Synthetic transit';
+   heading='Would you ship it?';
+   caption='A transit export turned missing counts into zeros. SubQ Savant traced <b>'+fmt(data.handoffs)+' handoffs</b> and proposed three fixes. Snap checked '+data.short+' linked records. Then one rule changed.';
+   link='<a class="open" href="workflow.html">Read the recorded workflow →</a>';
+   body=top('Plan verification','Original rules')+'<div><div class="big">'+total+'</div><p>generated inputs passed across three proposed fixes</p></div><div>'+data.chains.map((c,i)=>row(['Ridership export','Service day','Route revisions'][i],fmt(c.sweep)+' ✓')).join('')+'</div>'+status('PASS','All '+data.chains.reduce((n,c)=>n+c.controls,0)+' controls passed on the original handoffs. This covers the plan only.')+stub();
+   break;}
+  case 1:{
+   const c=data.chains[choice];
+   records=c.rows;
+   controls=['Ridership','Calendar','Routes'];
+   eyebrow='02  /  Recorded citations';
+   heading=['A missing count<em>became zero.</em>','Whose clock<em>sets the day?</em>','A late update<em>rewrote a trip.</em>'][choice];
+   caption=['A blank cell means the count was withheld. A zero means nobody rode. The cache turned both into zero.',
+    'A trip at 2 a.m. local time belongs to the previous service day. The buggy export applied the cutoff in UTC.',
+    'A trip moved from route A to B. The export counted it twice. Even if an older revision arrives late, only the latest revision counts.'][choice];
+   note='Savant read '+fmt(data.input_tokens)+' input tokens. Select a record ID to read the evidence.';
+   const hints=[
+    ['Keep suppressed counts blank and preserve zero.','Mobile bookings inherit that contract.','Check the export after a cache hit.'],
+    ['The service day starts at 4 a.m. local time.','The hotel shuttle inherits that calendar.','Try an early departure after 4 a.m. UTC.'],
+    ['Use the highest revision for each trip.','The rule covers telephone reservations.','Check a route change and a late replay.']];
+   body=top('Savant 1.4 · one request','3 citations')+'<div>'+map()+'<div class="line track"><span>First handoff</span><span>Last handoff</span></div></div><div>'+records.map((r,i)=>chain(r,hints[choice][i])).join('')+'</div>'+status(c.patch,'Snap independently chose '+c.advice+'. The verifier checked the citations and reproduced the defect.');
+   inspect=['See the failing input',()=>show('Recorded Savant proposal',controls[choice], 'The planner supplied this input. The local worker ran the original and repaired versions against an independent expected result.',JSON.stringify(c.probe,null,2))];
+   link='<a class="open" href="replay.html">Explore a second archive →</a>';
+   break;}
+  case 2:{
+   controls=['Fixed','First try','New rule','Adapt'];
+   eyebrow='03  /  Two-file Git replay';
+   heading=['Two files fixed.<em>Prove it.</em>','A partial fix<em>lost the zero.</em>','Same commit.<em>One new rule.</em>','New commit.<em>New receipts.</em>'][choice];
+   caption=['A recorded Codex patch fixed the cache and the 4 a.m. cutoff. We checked it against <b>'+proof.independent_checks+' more cases</b> omitted from the implementation prompt.',
+    'The first fix treats zero as missing and starts a new service day at midnight. Four supplied checks still fail.',
+    'Switch the cached, suppressed count from blank to <b>−1</b>. The verifier rejects the old receipt, then tests the same code against the new contract.',
+    'A hand-written follow-up changes only <b>counts.py</b>. It sends −1 for a suppressed cache hit and preserves measured zero. The original operator would reject this change.'][choice];
+   note=choice===3?'Offline example. This follow-up is separate from the recorded Codex proposal.':choice===2?'Simulated policy change. Choose Adapt to test a new implementation.':'The 70 implementation cases are separate from the '+total+' planner inputs.';
+   inspect=['Inspect receipts',receipts];
+   link='<a class="open" href="examples/transit.patch">Original patch →</a><button class="open" id="invoice" aria-haspopup="dialog">Try invoice credits</button>';
+   if(choice===0)body=top('Code excerpts',proof.repaired.slice(0,10))+'<div class="chip"><small>counts.py</small><br><code class="warm">− (riders or None) if cached else riders</code><br><code class="green">+ riders</code></div><div class="chip"><small>service.py · simplified</small><br><code class="warm">− local_minute // 1440</code><br><code class="green">+ (local_minute − 240) // 1440</code></div>'+status(proof.status,proof.visible_checks+' supplied checks and '+proof.independent_checks+' withheld checks passed. No model calls on replay.');
+   if(choice===1)body=top('Partial fix',proof.candidate.slice(0,10))+'<div>'+proof.failed_checks.map((s,i)=>row(s,i===0?'Lost zero':'Wrong day')).join('')+'</div>'+status('HOLD','A correct blank field cannot excuse an incorrect count of zero.');
+   if(choice===3)body=top('Offline follow-up',followup.repaired.slice(0,10))+'<div class="chip"><small>counts.py · cache_count</small><br><code class="green">return -1 if cached and riders is None else riders</code></div><div>'+row('New policy',followup.visible_checks+' / '+followup.visible_checks+' ✓')+row('Withheld',followup.independent_checks+' / '+followup.independent_checks+' ✓')+row('Old policy','<span class="warm">'+followup.original_policy+'</span>')+'</div>'+status(followup.status,'This fix belongs to the new contract. It fails the original blank-field check.');
+   if(choice===2)body=top('Same Git commit',proof.repaired.slice(0,10))+'<div><div class="big warm">'+recheck.passed+' / '+recheck.total+'</div><p>supplied checks passed on a fresh run</p></div><div>'+row('Saved receipt','Rejected')+row('Required by new rule',String(recheck.after).replace('-','−'))+row('Returned by patch','blank ×')+'</div>'+status(recheck.status,'The cached, suppressed count still follows the original rule.');
+   break;}
+  case 3:{
+   eyebrow='04  /  Simulated failures';
+   heading=choice===0?'Tests still pass.<em>The rules changed.</em>':choice===1?'Both agree.<em>Both are wrong.</em>':'Checks agree.<em>Ship the fix?</em>';
+   caption=choice===0?'Three transfers now point to different contracts. The verifier spots the mismatch <b>before it runs the old tests.</b> Open a record to compare both versions.':choice===1?'Make both agents choose patch A. It fixes the blank, then erases a measured zero. <b>One counterexample stops the entire batch.</b>':'Restore the original handoffs and patch B. The original checks pass again. The owner still decides whether to merge.';
+   controls=['Change rules','Both wrong','Restore'];
+   const wrong=data.wrong;
+   if(!choice)records=data.chains.map(c=>c.rows[1]);
+   body=top('Plan verification','Simulation')+(choice===0?'<div><div class="big warm">'+data.changed.length+' <span style="font-size:.52em">/ '+fmt(data.handoffs)+'</span></div><p>transfers changed after planning</p></div><div>'+records.map((r,i)=>chain(r,['Mobile bookings → phone bookings','Hotel shuttles → airport transfers','Phone bookings → mobile bookings'][i])).join('')+'</div>'+status('HOLD','The earlier '+total+' passes apply only to the original archive.'):choice===1?'<div><div class="big warm">0 → '+wrong.output+'</div><p>An observed zero failed a control.</p></div><div>'+row('Savant and Snap',wrong.savant+' + '+wrong.snap)+row('Measured passenger count','0')+row('Cached export','blank ×')+'</div>'+status(wrong.status,'A separate sweep also caught this on generated input '+wrong.count+'.'):'<div class="big green">'+total+' ✓</div><div>'+row('Savant and Snap','B + B')+row('Measured zero','0 ✓')+row('Suppressed count','blank ✓')+'</div>'+status('PASS','Replayed the original model responses against the original archive.'));
+   break;}
+  case 4:{
+   eyebrow='05  /  First attempts · seed 42';
+   heading='Six for six.<em>Both ways.</em>';
+   caption='With a shuttle calendar missing, Savant abstained on the full archive. On a linked retry it chose the wrong school calendar. <b>Snap made the same mistake.</b>';
+   controls=['Both sizes','12 rows max','Local only'];
+   note='These results cover one synthetic archive. The recommendation uses first attempts only.';
+   const {full,short}=data.benchmark.split,retry=data.benchmark.retry;
+   const rate=o=>o.savant+'/'+o.n;
+   const study='<p class="study"><b>Savant with complete evidence</b> · Full '+rate(full.complete)+' and linked '+rate(short.complete)+'.<br><b>Missing calendar</b> · Full '+rate(full.withheld)+'. Linked hit its output limit and left '+short.unanswered+' unanswered. Separate retry '+rate(retry)+'.</p>';
+   link='<a class="open" href="comparison.html">Inspect 18 decisions →</a><a class="open" href="ROUTING.md">Selection rules →</a>';
+   const route=data.benchmark.routes[choice], names={'savant-full':'Full archive','savant-short':'Linked rows','snap-short':'Linked rows','snap-full':'Full archive'};
+   body=top('Correct decisions','One synthetic archive')+'<div class="scoregrid"><small>Input</small><small>Savant</small><small>Snap</small><b>Full</b>'+meter('savant-full')+meter('snap-full')+'<b>Linked</b>'+meter('savant-short')+meter('snap-short')+'</div>'+study+status(route.planner?'PICK':'HOLD',route.planner?'Offline recommendation · Savant with '+names[route.planner].toLowerCase()+', Snap with '+names[route.advisor].toLowerCase()+'.':'Both models are external. Local-only policy rules them out.');
+   break;}
+  case 5:{
+   eyebrow='06  /  Synthetic benchmark';
+   const v=data.variants[choice], m=data.visibility.methods;
+   records=v.rows;
+   heading=fmt(v.records)+' records.<em>'+['One reversal.','No reversal.','One missing.'][choice]+'</em>';
+   caption='A job requests seven seconds. Five remain. A merged patch gives it all five. The final bulletin can reserve two seconds for shutdown. <b>Change the bulletin.</b>';
+   controls=['Reverse','Keep','Remove'];
+   note='In the original benchmark, full context and a tailored lookup each exposed '+m.full.complete_targets+' of '+data.visibility.targets+' chains. Keyword search exposed '+m.lexical.complete_targets+'. No model was scored.';
+   link='<a class="open" href="HISTORY_TRIAL.md">Reproduce the benchmark →</a>';
+   const hints=['Yesterday’s smoke test passed.','Summit · rural service · coral plan','The merged patch gives the job five seconds.','The seal points to notice N140770.',['SWAP · Keep two seconds for shutdown.','KEEP · Use the merged patch.','The final notice is missing.'][choice]];
+   body=top('Build B969924','Offline exercise')+'<div>'+hints.map((hint,i)=>chain(records[i],hint)).join('')+'</div>'+status(v.seconds===null?'HOLD':v.seconds+' sec',['Reserve two of the five seconds for shutdown.','The notice confirms the merged patch.','Abstain until the controlling bulletin is available.'][choice]);
+   break;}
+  case 6:{
+   const pair=data.pair, method=pair.methods[['linked','full','extended'][choice]];
+   eyebrow='07  /  Deterministic lookup test';
+   heading=['Same 18 rows.<em>Different rules.</em>','One line flips<em>the answer.</em>','One more row<em>closes the gap.</em>'][choice];
+   caption=['Two releases differ in one service-wide directive. The lookup follows every ticket, yet gives the planner <b>identical text</b> for both releases.',
+    'At record '+fmt(pair.position)+', one word changes. The first release enforces the shutdown reserve. The second waives it. The entire ticket history stays the same.',
+    'Teach the lookup to include service directives. Now 19 records give the same two answers as the full archive.'][choice];
+   controls=['18 linked','All 7,169','19 targeted'];
+   note='A local program reads each prompt. This tests what information reaches the planner. No model was called.';
+   inspect=['Compare prompt hashes',()=>show('SHA-256 · exact prompt bytes',choice?'Different prompts':'Identical prompts',choice?pair.directives.join('\n\n'):'Both selections omit the service directive.',method.prompt_sha256.map((s,i)=>'Release '+(i+1)+'\n'+s).join('\n\n'))];
+   link='<a class="open" href="CONTEXT_PAIR.md">Run test →</a><button id="trials" class="open" aria-haspopup="dialog">Compare trials</button><a class="open" href="RESEARCH.md">Methods →</a>';
+   body=top(fmt(method.records)+' rows per release','One changed directive')+'<div class="split">'+method.allocations.map((n,i)=>'<div class="chip"><small>Release '+(i+1)+'</small><h2 class="'+(n?'green':'warm')+'">'+(n?n+' sec':'HOLD')+'</h2><p>'+(n?['Enforce reserve','Waive reserve'][i]:'Directive absent')+'</p></div>').join('')+'</div><div><small>Prompt fingerprints · SHA-256</small>'+method.prompt_sha256.map((s,i)=>row('Release '+(i+1),s.slice(0,12)+'…')).join('')+'</div>'+status(choice?'3 ≠ 5':'HOLD',['An identical prompt cannot tell these releases apart. Try the full archive.','The full prompt contains the decisive instruction. Can a smaller lookup recover it?','The targeted lookup matches both full answers.'][choice]);
+   break;}
+ }
+ const buttons=controls.map((v,i)=>'<button data-choice="'+i+'" aria-pressed="'+(choice===i)+'">'+v+'</button>').join('');
+ const links=(inspect?'<button class="open" id="inspect">'+inspect[0]+'</button>':'')+link;
+ $('main').innerHTML='<article>'+(page===0?scene.outerHTML:'')+'<div class="label">'+eyebrow+'</div><h1>'+heading+'</h1><p class="copy">'+caption+'</p>'+
+  (page===0?'<div class="wrap"><button class="primary" id="decide" aria-haspopup="dialog">Make the call <span>→</span></button><button id="jump">Change one rule →</button></div>':'')+
+  (buttons?'<div class="wrap keys" role="group" aria-label="'+labels[page]+' options">'+buttons+'</div>':'')+
+  (note?'<p class="sub">'+note+'</p>':'')+(links?'<div class="rail">'+links+'</div>':'')+
+  '</article><section aria-label="Evidence" class="board '+(warn?'warn':'')+'">'+body+'</section>';
+ $('.count').textContent='0'+(page+1)+'  /  0'+labels.length;
+ $('.back').disabled=page===0;
+ $('footer .next').textContent=actions[page]+'  →';
+ document.querySelectorAll('.nav button').forEach((b,i)=>i===page?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>render(page,Number(b.dataset.choice),true));
+ document.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>citation(b.dataset.record));
+ if(inspect)$('#inspect').onclick=inspect[1];
+ $('main').classList.toggle('intro',page===0);
+ if($('#trials'))$('#trials').onclick=()=>{compareStudy(0);$('#study').showModal();$('#study').scrollTop=0};
+ if($('#invoice'))$('#invoice').onclick=invoice;
+ if($('#patch-id'))$('#patch-id').onclick=receipts;
+ if($('#decide'))$('#decide').onclick=()=>decision.showModal();
+ if($('#jump'))$('#jump').onclick=()=>{render(2,2,true);window.scrollTo(0,0)};
+ if(focus)$('[data-choice="'+choice+'"]').focus({preventScroll:true});
+ $('main').classList.remove('reveal');void $('main').offsetWidth;$('main').classList.add('reveal');
+}
+labels.forEach((label,i)=>{const b=document.createElement('button');b.innerHTML='<b>0'+(i+1)+'</b>'+label;b.onclick=()=>render(i);$('.nav').append(b)});
+function move(by){render(page+by);window.scrollTo(0,0)}
+$('footer .next').onclick=()=>move(1);$('.back').onclick=()=>move(-1);
+document.addEventListener('keydown',e=>{if($('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft'&&page)move(-1)});
+render(0);})();
+</script></body></html>

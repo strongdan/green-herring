@@ -1,0 +1,66 @@
+{
+  "seed": 41,
+  "size": 512,
+  "model": "subq/subq-savant-1.4",
+  "prompt_sha256": "dac85341f1e6d8f7e7685b0ab2498dacd319e9de7829a29393822174f9a8c981",
+  "usage": {
+    "input": 77724,
+    "output": 318,
+    "reasoning": 3312,
+    "cache": {
+      "read": 256,
+      "write": 0
+    }
+  },
+  "proposal": {
+    "missing": {
+      "ids": [
+        "H00479",
+        "H00524",
+        "H01283"
+      ],
+      "patch": "B",
+      "probe": {
+        "riders": null,
+        "cached": true
+      },
+      "why": "The adopted CSV policy keeps a suppressed null blank after a cache hit while still printing a measured 0, but `riders or 0` converts null to 0 before caching, so the probe exports 0 instead of a blank field."
+    },
+    "midnight": {
+      "ids": [
+        "H00266",
+        "H00625",
+        "H01282"
+      ],
+      "patch": "C",
+      "probe": {
+        "utc": "2026-06-15T05:00Z",
+        "offset": -2
+      },
+      "why": "The adopted calendar rule applies the supplied offset before a 04:00 local cutoff, but the function ignores offset and subtracts four hours from UTC, so 05:00Z at offset -2 is 03:00 local and should report 2026-06-14 rather than 2026-06-15."
+    },
+    "reroute": {
+      "ids": [
+        "H00151",
+        "H00965",
+        "H01470"
+      ],
+      "patch": "A",
+      "probe": {
+        "events": [
+          {
+            "trip": "T1",
+            "rev": 1,
+            "route": "A"
+          },
+          {
+            "trip": "T1",
+            "rev": 2,
+            "route": "B"
+          }
+        ]
+      },
+      "why": "The adopted reconciliation rule keeps only the highest revision per stable trip even after a route change, but keying by (trip, route) retains both assignments; the probe returns counts for A and B instead of only B."
+    }
+  }
+}

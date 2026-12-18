@@ -1,0 +1,68 @@
+{
+  "seed": 41,
+  "size": 512,
+  "model": "subq/subq-savant-1.4",
+  "prompt_sha256": "5eaaf4365ce3c6025d04b6d3db540c47b97d1e53984c9db7e46a9e588c4569a8",
+  "usage": {
+    "input": 27,
+    "output": 300,
+    "reasoning": 5983,
+    "cache": {
+      "read": 77952,
+      "write": 0
+    }
+  },
+  "proposal": {
+    "missing": {
+      "ids": [
+        "H00297",
+        "H00524",
+        "H01283"
+      ],
+      "patch": "C",
+      "probe": {
+        "riders": null,
+        "cached": true
+      },
+      "why": "The adopted contract requires -1 for a suppressed count after a cache hit while a measured zero still prints 0, but `riders or 0` turns null into 0, so the probe exports 0 instead of -1."
+    },
+    "midnight": {
+      "ids": [
+        "H00449",
+        "H00625",
+        "H01282"
+      ],
+      "patch": "B",
+      "probe": {
+        "utc": "2026-01-15T05:30Z",
+        "offset": 3
+      },
+      "why": "The adopted contract closes the day at 04:00 in a fixed UTC-8 zone, so 2026-01-15T05:30Z has service date 2026-01-14, but subtracting only four hours reports 2026-01-15."
+    },
+    "reroute": {
+      "ids": [
+        "H00131",
+        "H00965",
+        "H01470"
+      ],
+      "patch": "B",
+      "probe": {
+        "events": [
+          {
+            "trip": "T1",
+            "rev": 1,
+            "route": "A"
+          },
+          {
+            "trip": "T1",
+            "rev": 2,
+            "route": "B"
+          }
+        ]
+      },
+      "why": "The adopted contract counts only the final arrival per trip, but keying on (trip, route) keeps both revisions of trip T1, counting route A as well as route B."
+    }
+  },
+  "transport_retries": 1,
+  "switched": true
+}

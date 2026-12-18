@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Green Herring · Who decides?</title>
+<style>
+:root{--ink:#172923;--muted:#53655e;--leaf:#05654a;--rule:#ced6cb;--paper:#f6f5ed;--mint:#adffcb;--burn:#9c3016;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;width:min(1080px,92vw)}
+header,.brand,.banner,.intro{display:flex;align-items:center;gap:16px;justify-content:space-between}
+header{padding:22px 0 17px;border-bottom:1px solid var(--rule)}
+.brand{gap:10px;font-weight:750;font-size:22px;letter-spacing:-.055em}
+small{font:650 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+header small,.note,footer{color:var(--muted)}
+.intro{gap:5%;margin:36px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(45px,5.1vw,72px);letter-spacing:-.075em;font-weight:650;line-height:1.02}
+h1 em{font:italic 1.05em/1 Georgia,serif;letter-spacing:-.06em;color:var(--leaf)}
+.intro>div:first-child{flex:1.35}
+.intro p{max-width:52ch;font-size:18px;line-height:1.4;margin-top:15px}
+.times{flex:1;display:grid;grid-template-columns:auto auto;align-items:center;gap:10px 16px;background:#fffefb;border:1px solid var(--rule);border-radius:14px;padding:20px 24px}
+.times small{grid-column:span 2;color:var(--leaf)}
+.times b{display:block;font-size:18px;letter-spacing:-.04em}
+.times span{font-size:14px;color:var(--muted)}
+.times strong{font-size:25px;letter-spacing:-.05em;text-align:right}
+fieldset{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0;border:0;margin:0;min-width:0}
+legend{padding:0;margin-bottom:9px;color:var(--muted)}
+input{position:absolute;width:1px;height:1px;opacity:0}
+label{padding:10px 5px;text-align:center;border-radius:9px;border:1px solid var(--rule);font-weight:650;cursor:pointer;font-size:15px}
+label:hover{background:#edf6ec}
+input:focus-visible+label{outline:3px solid #ca500e;outline-offset:2px}
+input:checked+label{background:var(--ink);border-color:var(--ink);color:white}
+.state{display:none;grid-column:1/-1}
+#v0:checked~.s0,#v1:checked~.s1,#v2:checked~.s2,#v3:checked~.s3,#v4:checked~.s4{display:block}
+.s4 article p+p{margin-top:12px}
+@media(max-width:720px){label[for=v4]{grid-column:1/-1}}
+.banner{border-radius:14px;margin-top:6px;padding:22px 28px;gap:24px}
+.banner.PASS{background:#143e32;color:var(--mint)}
+.banner.HOLD{background:#572516;color:#ffc3a2}
+.banner p{color:white;max-width:61ch;font-size:18px;margin-top:6px;line-height:1.4}
+.verdict{min-width:160px;text-align:right}
+.verdict b{display:block;font-size:46px;line-height:1.1;letter-spacing:-.05em}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+article{background:#fffefb;border:1px solid var(--rule);padding:23px 26px;border-radius:14px;min-width:0}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.05em;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0 16px}
+th,td{padding:9px 3px;border-bottom:1px solid var(--rule);text-align:center}
+th{font-weight:600}th:first-child{text-align:left}thead th{font:600 13px/1.3 var(--mono);color:var(--muted)}
+td{font-weight:650}.PASS{color:var(--leaf)}.HOLD{color:var(--burn)}
+.note,footer{font-size:14px;line-height:1.5}
+footer{padding:4px 0 32px}
+@media(max-width:830px){.intro{gap:18px}.intro p{font-size:16px}.times{padding:14px}.times span{font-size:13px}.times strong{font-size:21px}article{padding:17px}.split{gap:10px}.banner{padding:18px}.banner p{font-size:16px}}
+@media(max-width:720px){.intro{display:block;margin:24px 0}.times{margin-top:18px;gap:6px}.times b{display:inline;font-size:16px;margin-right:8px}.split{grid-template-columns:1fr}.verdict{min-width:0}.verdict b{font-size:32px}fieldset{grid-template-columns:repeat(2,1fr)}.banner{gap:12px}header small{text-align:right;max-width:120px}.brand{font-size:19px}.brand svg{width:32px}}
+@media(max-width:480px){.banner{flex-direction:column-reverse;align-items:stretch}.verdict{display:flex;align-items:center;justify-content:space-between}.times b{display:block}.times span{font-size:12px}table{font-size:13px}thead th{font-size:11px}header small{max-width:90px;font-size:10px}label{font-size:14px}article{padding:14px}h1{font-size:40px}h2{font-size:21px}}
+</style></head>
+<body><header><div class="brand">
+<svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true">
+    <rect width="40" height="36" rx="11" fill="#076747"/>
+    <path d="M5 11l7 5q11-12 24 2-13 14-24 2l-7 5 1.5-7z" fill="#adffcb"/>
+    <path d="M15.5 18l3.4 3.2 6.9-8.5" stroke="#076747" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="29" cy="17" r="1.65" fill="#07372c"/>
+  </svg>Green Herring</div><small>Offline demonstration</small></header>
+<main>
+<div class="intro"><div>
+<h1>Two models.<br><em>Who decides?</em></h1>
+<p>Can both models agree and still get it wrong? Change their votes or the handoffs behind them to see what the local verifier catches.</p>
+</div>
+<div class="times"><small>Recorded requests · 15 Dec 2026</small>
+<div><b>Savant 1.4</b><span>Planner · 1,536 records</span></div><strong>79.9 s</strong>
+<div><b>Snap 1.3</b><span>Second opinion · 12 records</span></div><strong>0.16 s</strong></div>
+</div>
+<fieldset><legend><small>Choose a scenario</small></legend>
+<input type="radio" name="view" id="v0" checked><label for="v0">Recorded run</label><input type="radio" name="view" id="v1" ><label for="v1">Snap disagrees</label><input type="radio" name="view" id="v2" ><label for="v2">Snap offline</label><input type="radio" name="view" id="v3" ><label for="v3">Both wrong</label><input type="radio" name="view" id="v4" ><label for="v4">Handoffs change</label>
+<section class="state s0">
+    <div class="banner PASS"><div><small>Recorded · Seed 43</small><p>Both models chose B. The verifier checked the source records and tested what B actually exports.</p></div>
+    <div class="verdict"><small>Local decision</small><b>PASS</b></div></div>
+    <div class="split">
+    <article><h2>Three repair tasks</h2><table><thead><tr><th>Task</th><th>Savant</th>
+    <th>Snap</th><th>Local</th></tr></thead><tbody><tr><th>Ridership export</th><td>B</td><td>B</td><td class="PASS">PASS</td></tr><tr><th>Service date</th><td>C</td><td>C</td><td class="PASS">PASS</td></tr><tr><th>Route totals</th><td>A</td><td>A</td><td class="PASS">PASS</td></tr></tbody></table>
+    <p class="note">The planner must cite the right policy, expose the bug and fix it. The worker also runs five controls per task and a regression sweep.</p>
+    </article><article><h2>What happens to zero?</h2>
+    <p>Patch <b>B</b> · Serialize the input as received</p>
+    <table><thead><tr><th>Cached input</th><th>Expected</th><th>Exported</th></tr></thead>
+    <tbody><tr><th>Suppressed</th><td>blank</td><td class="PASS">blank ✓</td></tr>
+    <tr><th>Zero riders</th><td>0</td><td class="PASS">0 ✓</td></tr></tbody></table>
+    <p class="note">20,002 generated inputs passed for ridership.<br>Policy, transfer and QA records · H00337 · H00818 · H01493</p></article>
+    </div></section><section class="state s1">
+    <div class="banner PASS"><div><small>Simulation · Seed 43</small><p>Only Snap changes its vote. Savant’s repair still preserves a measured zero, so the verifier accepts it.</p></div>
+    <div class="verdict"><small>Local decision</small><b>PASS</b></div></div>
+    <div class="split">
+    <article><h2>Three repair tasks</h2><table><thead><tr><th>Task</th><th>Savant</th>
+    <th>Snap</th><th>Local</th></tr></thead><tbody><tr><th>Ridership export</th><td>B</td><td>A</td><td class="PASS">PASS</td></tr><tr><th>Service date</th><td>C</td><td>C</td><td class="PASS">PASS</td></tr><tr><th>Route totals</th><td>A</td><td>A</td><td class="PASS">PASS</td></tr></tbody></table>
+    <p class="note">The planner must cite the right policy, expose the bug and fix it. The worker also runs five controls per task and a regression sweep.</p>
+    </article><article><h2>What happens to zero?</h2>
+    <p>Patch <b>B</b> · Serialize the input as received</p>
+    <table><thead><tr><th>Cached input</th><th>Expected</th><th>Exported</th></tr></thead>
+    <tbody><tr><th>Suppressed</th><td>blank</td><td class="PASS">blank ✓</td></tr>
+    <tr><th>Zero riders</th><td>0</td><td class="PASS">0 ✓</td></tr></tbody></table>
+    <p class="note">20,002 generated inputs passed for ridership.<br>Policy, transfer and QA records · H00337 · H00818 · H01493</p></article>
+    </div></section><section class="state s2">
+    <div class="banner PASS"><div><small>Simulation · Seed 43</small><p>Snap returns no answer. Savant supplies a complete repair and the local checks still pass.</p></div>
+    <div class="verdict"><small>Local decision</small><b>PASS</b></div></div>
+    <div class="split">
+    <article><h2>Three repair tasks</h2><table><thead><tr><th>Task</th><th>Savant</th>
+    <th>Snap</th><th>Local</th></tr></thead><tbody><tr><th>Ridership export</th><td>B</td><td>—</td><td class="PASS">PASS</td></tr><tr><th>Service date</th><td>C</td><td>—</td><td class="PASS">PASS</td></tr><tr><th>Route totals</th><td>A</td><td>—</td><td class="PASS">PASS</td></tr></tbody></table>
+    <p class="note">The planner must cite the right policy, expose the bug and fix it. The worker also runs five controls per task and a regression sweep.</p>
+    </article><article><h2>What happens to zero?</h2>
+    <p>Patch <b>B</b> · Serialize the input as received</p>
+    <table><thead><tr><th>Cached input</th><th>Expected</th><th>Exported</th></tr></thead>
+    <tbody><tr><th>Suppressed</th><td>blank</td><td class="PASS">blank ✓</td></tr>
+    <tr><th>Zero riders</th><td>0</td><td class="PASS">0 ✓</td></tr></tbody></table>
+    <p class="note">20,002 generated inputs passed for ridership.<br>Policy, transfer and QA records · H00337 · H00818 · H01493</p></article>
+    </div></section><section class="state s3">
+    <div class="banner HOLD"><div><small>Simulation · Seed 43</small><p>Both models choose A. It fixes the suppressed count but wipes out a measured zero. One failed task holds the entire batch.</p></div>
+    <div class="verdict"><small>Local decision</small><b>HOLD</b></div></div>
+    <div class="split">
+    <article><h2>Three repair tasks</h2><table><thead><tr><th>Task</th><th>Savant</th>
+    <th>Snap</th><th>Local</th></tr></thead><tbody><tr><th>Ridership export</th><td>A</td><td>A</td><td class="HOLD">HOLD</td></tr><tr><th>Service date</th><td>C</td><td>C</td><td class="PASS">PASS</td></tr><tr><th>Route totals</th><td>A</td><td>A</td><td class="PASS">PASS</td></tr></tbody></table>
+    <p class="note">The planner must cite the right policy, expose the bug and fix it. The worker also runs five controls per task and a regression sweep.</p>
+    </article><article><h2>What happens to zero?</h2>
+    <p>Patch <b>A</b> · Cache all falsy inputs as null</p>
+    <table><thead><tr><th>Cached input</th><th>Expected</th><th>Exported</th></tr></thead>
+    <tbody><tr><th>Suppressed</th><td>blank</td><td class="PASS">blank ✓</td></tr>
+    <tr><th>Zero riders</th><td>0</td><td class="HOLD">blank ×</td></tr></tbody></table>
+    <p class="note">Failed on generated input 4 for ridership.<br>Policy, transfer and QA records · H00337 · H00818 · H01493</p></article>
+    </div></section><section class="state s4">
+    <div class="banner HOLD"><div><small>Changed archive · Seed 43</small>
+    <p>Three transfers changed. Both model answers stayed the same. The worker stopped
+    before testing repairs against the wrong rules.</p></div>
+    <div class="verdict"><small>Local decision</small><b>HOLD</b></div></div>
+    <div class="split"><article><h2>Same plan, different evidence</h2>
+    <table><thead><tr><th>Handoffs checked</th><th>Result</th></tr></thead>
+    <tbody><tr><th>Original archive</th><td class="PASS">PASS</td></tr>
+    <tr><th>Changed archive</th><td class="HOLD">HOLD</td></tr></tbody></table>
+    <p class="note">Changed transfers · H00523 · H00691 · H00818</p></article>
+    <article><h2>Why does the hold stand?</h2>
+    <p>The earlier tests still pass on the original archive. They say nothing about
+    the new service contracts. Replaying the old capture alone cannot clear this hold.</p>
+    <p class="note">Check the repair against the handoffs you intend to use. The
+    <code>--against</code> option compares them locally.</p></article></div></section>
+</fieldset>
+</main><footer>The first view uses two recorded SubQ responses. Three simulations change the answers or remove Snap. The last keeps both answers and changes the handoffs. Python checked all five scenarios when this page was built. Switching views makes no network requests.</footer>
+</body></html>

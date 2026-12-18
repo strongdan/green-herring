@@ -1,0 +1,362 @@
+{
+  "live_checkout": {
+    "complete_pairs": 4,
+    "pairs": {
+      "a": "both",
+      "b": "full only",
+      "c": "both",
+      "d": "retrieved only"
+    },
+    "counts": {
+      "both": 2,
+      "neither": 0,
+      "full only": 1,
+      "retrieved only": 1,
+      "incomplete": 0
+    },
+    "arms": {
+      "full": {
+        "scored": 4,
+        "exact": 3,
+        "fields": {
+          "schema": 4,
+          "paths": 3,
+          "roots": 4,
+          "remaining_tests": 4,
+          "remaining_approvals": 4,
+          "directive": 4,
+          "behavior_changed": 4,
+          "counterexample_cents": 4,
+          "execute": 4,
+          "verdict": 4
+        }
+      },
+      "retrieved": {
+        "scored": 4,
+        "exact": 3,
+        "fields": {
+          "schema": 4,
+          "paths": 3,
+          "roots": 4,
+          "remaining_tests": 4,
+          "remaining_approvals": 4,
+          "directive": 4,
+          "behavior_changed": 4,
+          "counterexample_cents": 4,
+          "execute": 4,
+          "verdict": 4
+        }
+      }
+    },
+    "requests": {
+      "a-full": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "b-retrieved": {
+        "status": "response",
+        "exact": false,
+        "fields": {
+          "schema": true,
+          "paths": false,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "c-retrieved": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "d-full": {
+        "status": "response",
+        "exact": false,
+        "fields": {
+          "schema": true,
+          "paths": false,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "a-retrieved": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "b-full": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "c-full": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "d-retrieved": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      }
+    }
+  },
+  "offline_fixture_script_no_model": {
+    "complete_pairs": 4,
+    "pairs": {
+      "a": "both",
+      "b": "both",
+      "c": "both",
+      "d": "both"
+    },
+    "counts": {
+      "both": 4,
+      "neither": 0,
+      "full only": 0,
+      "retrieved only": 0,
+      "incomplete": 0
+    },
+    "arms": {
+      "full": {
+        "scored": 4,
+        "exact": 4,
+        "fields": {
+          "schema": 4,
+          "paths": 4,
+          "roots": 4,
+          "remaining_tests": 4,
+          "remaining_approvals": 4,
+          "directive": 4,
+          "behavior_changed": 4,
+          "counterexample_cents": 4,
+          "execute": 4,
+          "verdict": 4
+        }
+      },
+      "retrieved": {
+        "scored": 4,
+        "exact": 4,
+        "fields": {
+          "schema": 4,
+          "paths": 4,
+          "roots": 4,
+          "remaining_tests": 4,
+          "remaining_approvals": 4,
+          "directive": 4,
+          "behavior_changed": 4,
+          "counterexample_cents": 4,
+          "execute": 4,
+          "verdict": 4
+        }
+      }
+    },
+    "requests": {
+      "a-full": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "b-retrieved": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "c-retrieved": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "d-full": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "a-retrieved": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "b-full": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "c-full": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      },
+      "d-retrieved": {
+        "status": "response",
+        "exact": true,
+        "fields": {
+          "schema": true,
+          "paths": true,
+          "roots": true,
+          "remaining_tests": true,
+          "remaining_approvals": true,
+          "directive": true,
+          "behavior_changed": true,
+          "counterexample_cents": true,
+          "execute": true,
+          "verdict": true
+        }
+      }
+    }
+  }
+}

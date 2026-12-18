@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Green Herring · Requirements-aware code quality</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#202b27;--muted:#52635c;--green:#076747;--line:#d6ddd8;--paper:#f4f6f4;--white:#fff;--tint:#edf5ef;--red:#8c3424;--warm:#fff0e9;font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;color:var(--ink);background:var(--paper)}
+h1,h2,h3,p{margin:0}h1{font-size:27px;line-height:1.22;font-weight:680;letter-spacing:-.55px}h2{font-size:22px;line-height:1.3;font-weight:670;letter-spacing:-.3px}h3{font-size:15px;line-height:1.4;font-weight:680}
+main,header,footer{width:min(1180px,calc(100% - 64px));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 15px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;line-height:1.3;letter-spacing:-.25px}.brand svg{flex:none}
+header small{color:var(--muted);font-size:12px;line-height:1.4;text-align:right}
+nav{display:flex;gap:8px 24px;flex-wrap:wrap;margin:12px 0 0;font-size:14px;font-weight:600}
+nav a{display:flex;align-items:center;min-height:44px;text-decoration-color:#84978b;text-underline-offset:4px;color:#285441}
+a{color:var(--green)}
+.intro{padding:20px 0 0}.intro p{margin:5px 0 0;color:var(--muted);max-width:90ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;font-weight:600;border:1px solid #b4c1b9;border-radius:4px;background:var(--white);padding:9px 13px;min-height:44px}
+button:hover{border-color:var(--green);background:var(--tint)}
+button.primary{background:var(--green);border-color:var(--green);color:#fff}
+button.primary:hover{background:#075238}
+button[aria-pressed=true]{border-color:var(--green)}
+:focus-visible{outline:3px solid #a54412;outline-offset:3px}
+input{accent-color:var(--green);height:18px;width:18px;margin:0;flex:none}
+label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 0;font-weight:600;font-size:14px;min-height:44px}
+select{font:inherit;border:1px solid #a5b4ab;background:white;border-radius:4px;padding:9px 7px;height:auto;min-height:44px;min-width:0;max-width:100%;width:100%}
+.panel{border:1px solid var(--line);background:var(--white);border-radius:5px;min-width:0}
+.case-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:5px;background:white;margin:12px 0 16px;overflow:visible}
+.case-nav button{border:0;border-bottom:3px solid transparent;text-align:left;min-height:47px;border-radius:0;padding:9px 12px;line-height:1.25}
+.case-nav button[aria-pressed=true]{color:var(--green);background:var(--tint);border-bottom:3px solid var(--green);font-weight:700}
+.case-nav button+button{border-left:1px solid var(--line)}
+.check{margin:16px 0 34px}
+#scenario-desc{color:var(--muted);margin:5px 0 14px;max-width:90ch}
+#workbench{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+#runner,#history-panel{padding:16px}
+#policy-kind{font-weight:650;font-size:13px;color:var(--muted)}
+#ruleNote{font-size:14px;margin:4px 0 12px;border-left:3px solid var(--green);padding-left:10px}
+#check-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#check-form label{display:grid;gap:4px;padding:0}
+#check-form select{font-size:14px}
+#run{grid-column:1/-1;width:fit-content}
+.metrics{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:4px;margin-top:14px}
+.metric{padding:9px 12px;min-width:0}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric.bad{background:var(--warm);color:var(--red)}
+.metric b{display:block;font-size:26px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+.metric span{display:block;font-size:12px;color:inherit}
+#verdict{background:var(--tint);padding:10px 12px;border-left:3px solid var(--green);margin:12px 0;color:#214d35}
+#verdict.fail{background:var(--warm);border-color:var(--red);color:var(--red)}
+#finding{margin:3px 0 0;font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+thead{background:#f1f4f2;color:#43544b}
+#result-table{margin-top:12px;table-layout:fixed}
+#result-table th:first-child{width:46%}
+#result-table th:not(:first-child){width:18%}
+#result-table th,#result-table td{overflow-wrap:anywhere;padding:7px 5px;font-size:13px}
+#result-table tr.focus{background:var(--warm)}#result-table tr.focus td:last-child{color:var(--red);font-weight:650}
+#scope-note,#test-summary{font-size:12px;color:var(--muted);margin-top:8px}
+#test-summary{font-weight:650}
+#runner details{margin-top:10px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650;padding:12px 0;min-height:44px;color:var(--green)}
+details p{margin:6px 0;font-size:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f1f4f2;color:#25392e;border:1px solid var(--line);border-radius:4px;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font:12px ui-monospace,monospace;color:var(--muted)}
+#history-panel h3{margin-bottom:6px}
+#history-panel p{font-size:13px;color:var(--muted)}
+#history{padding:0;list-style:none;margin:10px 0}
+#history li{border-top:1px solid var(--line);padding:10px 0}
+#history li b{display:block;font-size:14px}
+#history li p{margin-top:3px;color:var(--ink)}
+#approvals,#recording,#trial{margin:34px 0;scroll-margin-top:18px}#check{scroll-margin-top:18px}
+#approvals>p,#recording>p,#trial>p{max-width:95ch;margin:7px 0 14px}
+.tag{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:0 0 5px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr)}
+.grid>div{padding:15px;min-width:0}
+.grid>div+div{border-left:1px solid var(--line)}
+#people{display:grid;gap:5px;margin:10px 0}
+#people button{display:flex;justify-content:space-between;align-items:center;gap:5px;text-align:left;font-size:14px;padding:7px 9px}
+#people button span{font-size:11px;font-weight:500}
+#people button[aria-pressed=true]{background:var(--tint);color:var(--green);border:2px solid var(--green);padding:6px 8px}
+#chain{list-style:none;margin:12px 0;padding:0;font-size:13px}
+#chain li{position:relative;padding:0 0 16px 20px}
+#chain li:before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border:2px solid #51806f;background:white;border-radius:100%}
+#chain li:not(:last-child):after{content:"";position:absolute;top:18px;left:6px;height:calc(100% - 13px);width:1px;background:#51806f}
+#chain b{display:block;font-size:14px}
+#sources{background:var(--tint)}
+#sources.off{background:var(--warm)}
+#count{font-size:21px;font-weight:650;line-height:1.3;letter-spacing:-.35px}
+#sourcecount{display:block;font-size:13px;font-weight:650;margin:5px 0 10px}
+#explain,#remaining{font-size:14px}
+#withdraw{width:100%;margin:12px 0}
+#remaining{border-top:1px solid #b6c8bb;padding-top:12px}
+#recording,#trial{padding:18px;background:white;border:1px solid var(--line);border-radius:5px}
+#recording p,#trial p{margin:8px 0 12px}
+#recording ol{padding-left:24px}
+#recording li{margin:10px 0;font-size:14px}
+blockquote{margin:10px 0;border-left:3px solid #8caa98;padding-left:12px;font-size:14px}
+.decision{border-top:1px solid var(--line)}
+.probe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:8px}
+.probe div{border:1px solid var(--line);padding:9px;border-radius:4px}
+.probe dt{font-size:13px;color:var(--muted)}.probe dd{margin:3px 0 0;font-weight:700}
+.compare{padding:12px;border:1px solid var(--line);background:#f8faf8;border-radius:4px;margin:14px 0}
+.compare strong{color:var(--red)}.swap[aria-pressed=true]{background:var(--warm);border-color:var(--red)}
+.swap[aria-pressed=true]::before{content:"✓ "}
+#trial table{table-layout:fixed}#trial th,#trial td{overflow-wrap:anywhere;font-size:13px}
+footer{padding:15px 0 30px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(max-width:900px){main,header,footer{width:calc(100% - 40px)}#workbench{grid-template-columns:1fr}.case-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.case-nav button:nth-child(3),.case-nav button:nth-child(4){border-top:1px solid var(--line)}.grid{grid-template-columns:1fr 1fr}.grid #sources{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:550px){main,header,footer{width:calc(100% - 28px)}header{padding:12px 0;gap:8px}.brand{gap:6px;font-size:17px}header small{font-size:11px;max-width:110px}.intro{padding-top:15px}h1{font-size:24px}h2{font-size:20px}nav{gap:0 14px;margin-top:6px;font-size:13px}nav a{min-height:44px}.case-nav{margin:8px 0 14px}.case-nav button{font-size:13px;padding:8px;font-weight:600}.grid{display:block}.grid>div+div{border-left:0;border-top:1px solid var(--line)}#people{grid-template-columns:repeat(2,minmax(0,1fr))}#people button{display:block}#people button span{display:block}#runner,#history-panel,#recording,#trial{padding:12px}#check-form{grid-template-columns:1fr;gap:7px}#run{width:100%}.metric{padding:8px}.metric b{font-size:23px}#result-table th,#result-table td,#trial th,#trial td{font-size:12px;padding:6px 3px}#approvals,#recording,#trial{margin:26px 0}}
+@media(max-width:550px){#runner{display:flex;flex-direction:column}#runner .metrics{order:1}#runner #verdict{order:2}#runner #check-form{order:3;margin-top:2px}#runner #result-table{order:4}#runner #test-summary{order:5}#runner #scope-note{order:6}#runner details{order:7}}
+@media(forced-colors:active){button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}:focus-visible{outline-color:Highlight}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+nav a.replay-entry{background:var(--green);color:white;text-decoration:none;border-radius:4px;padding:0 13px;font-weight:650}
+nav a.replay-entry:hover{background:#075238}
+.git-review{border:1px solid var(--line);border-radius:5px;padding:14px;margin:14px 0 18px;background:#fff}
+.git-review>p{margin:6px 0 10px!important}.git-review h3{font-size:17px}
+.git-choice{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.git-choice button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.git-id{font-size:13px;overflow-wrap:anywhere}.git-id code{color:inherit}
+.git-result{padding:11px;border-left:3px solid var(--green);background:var(--tint);color:#214d35}
+.git-result.bad{background:var(--warm);color:var(--red);border-color:var(--red)}
+.git-result h4{font-size:16px;margin:0 0 7px}.git-counts{display:flex;gap:24px;flex-wrap:wrap}
+.git-counts b{font-size:21px;font-variant-numeric:tabular-nums;display:block}.git-counts span{font-size:13px}
+.git-result p{margin:7px 0 0!important;font-size:14px}.git-followup{font-size:14px}
+.decisions-heading{margin:15px 0 0}
+@media(max-width:550px){.git-review{padding:10px}.git-choice button{flex:1;min-width:125px;font-size:13px}nav a.replay-entry{padding:0 10px}.git-counts{gap:15px}}
+
+</style></head>
+<body><header><strong class="brand"><svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true">
+    <rect width="40" height="36" rx="11" fill="#076747"/>
+    <path d="M5 11l7 5q11-12 24 2-13 14-24 2l-7 5 1.5-7z" fill="#adffcb"/>
+    <path d="M15.5 18l3.4 3.2 6.9-8.5" stroke="#076747" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="29" cy="17" r="1.65" fill="#07372c"/>
+  </svg><span>Green Herring</span></strong><small>Requirements-aware code quality<br>Offline prototype</small></header>
+<main><section class="intro"><h1>Requirement checks</h1>
+<p>Green Herring checks code against written requirements. Try four examples with fictional data, right in your browser. You can also see the results of earlier Savant tests.</p>
+<nav aria-label="Jump to"><a class="replay-entry" href="#recording">Replay Savant review</a><a href="#check">Checks</a><a href="#approvals">Review evidence</a><a href="#trial">Model comparison</a></nav>
+</section>
+<div class="case-nav" role="group" aria-label="Choose a code check">
+<button type="button" data-scenario="permissions" aria-pressed="true" aria-controls="check">Access &amp; permissions</button>
+<button type="button" data-scenario="billing" aria-pressed="false" aria-controls="check">Subscription billing</button>
+<button type="button" data-scenario="privacy" aria-pressed="false" aria-controls="check">Data deletion</button>
+<button type="button" data-scenario="reporting" aria-pressed="false" aria-controls="check">Refund reporting</button>
+</div>
+<section id="check" class="check" tabindex="-1" aria-labelledby="scenario-title">
+<h2 id="scenario-title"></h2><p id="scenario-desc"></p>
+<div id="workbench">
+<div id="runner" class="panel">
+<div><p id="policy-kind"></p><p id="ruleNote"></p></div>
+
+<form id="check-form">
+<label for="policy">Requirement<select id="policy"><option value="current">Current requirement</option><option value="reworded">Reworded (same rule)</option><option value="historical">Historical (different rule)</option></select></label>
+<label for="code">Implementation<select id="code"></select></label><button id="run" type="submit" class="primary">Run checks</button></form>
+<div class="metrics" aria-label="Test results">
+<div class="metric" id="suite-metric"><span>Existing tests passed</span><b id="suite-count"></b></div>
+<div class="metric" id="domain-metric"><span>Requirement checks passed</span><b id="domain-count"></b></div>
+</div>
+<div id="verdict" role="status" aria-live="polite" aria-atomic="true"><h3 id="headline"></h3><p id="finding"></p></div>
+
+<table id="result-table" aria-label="Selected test cases"><thead><tr><th scope="col">Test case</th><th scope="col">Code</th><th scope="col">Rule</th><th scope="col">Result</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="test-summary"></p><p id="scope-note"></p>
+<details><summary>Inspect the code and counterexample</summary><p>Python implementation. The browser runs the same checks in JavaScript on the example inputs.</p><pre id="code-text"></pre><h3 id="input-label"></h3><pre id="counterexample-input"></pre></details>
+<details><summary>Repeat this check in Python</summary><p>Run this in the extracted source folder. No model call is needed.</p><pre id="command"></pre><p id="expected-exit"></p></details>
+</div>
+<aside id="history-panel" class="panel" aria-labelledby="history-title">
+<h3 id="history-title">Requirement history</h3>
+<p>Fictional project records for this example.</p>
+<ol id="history"></ol><p>The reworded rule keeps the same behavior. The historical rule changes it.</p>
+</aside></div></section>
+<section id="approvals" tabindex="-1" aria-labelledby="approval-title"><span class="tag">Unanimous: Review evidence</span><h2 id="approval-title">Approval evidence</h2>
+<p>Six permissions approvals cite AC-T01, which tested login, normal access and invalid credentials but not issued credentials after suspension. Withdraw AC-T01 or add Lee’s independent failed API probe. Neither action changes the code results.</p>
+<div class="grid panel" aria-label="Approval evidence">
+<div><h3>Reviewers</h3><div id="people" role="group" aria-label="Choose a reviewer to trace their evidence"></div><label><input id="control" type="checkbox">Add Lee’s independent hold</label></div>
+<div><h3>Evidence path</h3><ol id="chain" aria-live="polite"></ol></div>
+<div id="sources"><span class="tag">Supported approvals</span><div role="status"><p id="count"></p><p id="sourcecount"></p><p id="explain"></p></div><button type="button" id="withdraw" class="primary">Withdraw shared test</button><p id="remaining"></p></div>
+</div></section>
+<section id="recording" tabindex="-1" aria-labelledby="recordTitle">
+<span class="tag">Recorded Savant test (fictional transit data)</span>
+<h2 id="recordTitle">Savant review replay</h2>
+<p>In this recorded experiment, SubQ Savant 1.4 read 1,536 synthetic transit handoffs in one request, cited the rules behind three decisions and proposed a test for each. Snap reviewed 12 linked records.</p>
+<p class="tag">77,128 input tokens, 5,008 output tokens, 79.9 seconds</p>
+<section id="git-review" class="git-review" aria-labelledby="git-title">
+      <h3 id="git-title">Git review: what happens when a requirement changes?</h3>
+      <p>This replay rebuilds the recorded two-file patch in a temporary Git repository. Select a requirement to see the verified outcome for the same commit. The browser displays saved local replay results and does not run Git itself.</p>
+      <div class="git-choice" role="group" aria-label="Choose the requirement for the recorded commit">
+        <button id="git-original" type="button" aria-controls="git-original-panel" aria-pressed="true">Original requirement</button>
+        <button id="git-changed" type="button" aria-controls="git-changed-panel" aria-pressed="false">Changed requirement</button>
+      </div>
+      <p class="git-id">Same commit in both reviews: <code>f97df240b813fc4b3012311f15e73dc5f0e7a16c</code></p>
+      <div id="git-state" role="status" aria-live="polite" aria-atomic="true">
+        <div id="git-original-panel" class="git-result good">
+          <h4>PASS: original receipt accepted</h4>
+          <div class="git-counts"><div><b>12/12</b><span>Supplied checks</span></div><div><b>58/58</b><span>Withheld checks</span></div></div>
+          <p>The rule requires a blank for a suppressed rider count. The patch returns a blank, as required.</p>
+          <p class="git-id">Passing receipt: <code>567d649e2a3dd664995b6735a4bb79ac99457b33e9546294009bc51eea252b7a</code></p>
+        </div>
+        <div id="git-changed-panel" class="git-result bad" hidden>
+          <h4>HOLD: old receipt rejected</h4>
+          <p>The requirement now says to return −1 when a suppressed count is read from cache. The old receipt has a different requirement fingerprint, so it cannot be reused.</p>
+          <div class="git-counts"><div><b>11/12</b><span>Fresh supplied checks</span></div><div><b>1</b><span>Failing check</span></div></div>
+          <p><b>Counterexample:</b> <code>cache_count(None, True)</code> returns blank. The changed rule requires −1.</p>
+          <p class="git-id">New requirement fingerprint: <code>7f769f8c1753a7bce433bfe7f79c220f81f43163e90d4d0a5ea4de70f84b49b4</code></p>
+          <p>No passing receipt is issued for this commit under the changed rule.</p>
+        </div>
+      </div>
+      <p class="git-followup"><b>Separate local follow-up:</b> commit <code>07d9e9e910ec</code> passed 12/12 updated checks and 58/58 withheld checks. It fails the original rule. This follow-up was hand-written, not a new Savant result.</p>
+      <details><summary>Reproduce the Git review and inspect the receipt</summary>
+      <p>Use Python 3.12 and Git from the extracted source folder. The command rebuilds the patch, verifies the original receipt, rejects the stale receipt and repeats the checks. It makes no model requests.</p>
+      <pre>python3 -B base/examples/replay_patch.py --json</pre>
+      <p>Exit 0 means the offline replay reproduced the expected PASS and HOLD states. The changed-rule verdict is HOLD.</p>
+      <p>A receipt is evidence for a particular commit, requirement fingerprint and verifier. It is not proof of reviewer identity or authorization to merge.</p></details>
+    </section>
+<h3 class="decisions-heading">Savant’s three decisions</h3>
+<details class="decision"><summary>Suppressed rider count</summary>
+    <p>Savant chose B. Snap chose B. Recorded explanation:</p>
+    <blockquote>H00337 keeps suppressed CSV counts blank after a cache hit while preserving measured zero, H00818 transfers that policy for mobile reservations, and H01493 probes a suppressed export after caching.</blockquote>
+    <p>Test input from Savant</p><pre>{&quot;cached&quot;: true, &quot;riders&quot;: null}</pre>
+    <h3>Local replay of this input</h3><dl class="probe"><div><dt>Original code</dt><dd>0</dd></div><div><dt>Required</dt><dd>blank</dd></div><div><dt>Savant’s choice</dt><dd>blank</dd></div></dl>
+    <div class="compare"><h3>Alternative fix</h3>
+    <p>Compare the recorded choice with another implementation using local tests.</p>
+    <button type="button" aria-pressed="false" aria-controls="missing-out" class="swap">Use alternative A</button>
+    <div id="missing-out" aria-live="polite" aria-atomic="true">
+    <div><p><b>Pass: Savant’s choice B</b>. Serialize the input as received</p>
+    <p>Passes the example, all 5 additional checks and the regression tests.</p>
+    <pre>--- before/missing.py
++++ after/missing.py
+@@ -1,4 +1,4 @@
+ def ridership(riders, cached):
+     if cached:
+-        riders = _cache(riders or 0)
++        riders = _cache(riders)
+     return _csv_cell(riders)</pre><p>Repeat in the source folder with Python 3.12</p><pre class="repeat">python3 -B judge.py --case missing</pre></div>
+    <div hidden><p><strong>Hold: Alternative A</strong>. Cache all falsy inputs as null</p>
+    <p>Returns <b>blank</b> on Savant’s example too. It fails the “Observed zero” test. A real zero disappears. The export must distinguish zero riders from a withheld count.</p>
+    <p>Control arguments in function order</p><pre>[0, true]</pre>
+    <p>Expected <b>0</b> but got <strong>blank</strong>.</p>
+    <pre>--- before/missing.py
++++ after/missing.py
+@@ -1,4 +1,4 @@
+ def ridership(riders, cached):
+     if cached:
+-        riders = _cache(riders or 0)
++        riders = _cache(riders or None)
+     return _csv_cell(riders)</pre><p>Run this locally (expect exit code 1)</p><pre class="repeat">python3 -B judge.py --case missing --choice A</pre></div>
+    </div></div>
+    <h3>Records Savant cited</h3><ol><li><b>H00337</b> Otter Grove / Gull-1631. CSV ridership for rides booked in the app. Adopted. Leave suppressed (null) counts blank even after a cache hit. A measured zero must still print 0. Reject the proposed -1 placeholder.</li><li><b>H00818</b> Transfer X7441 carries the mobile reservations contract of Gull-1631 into the new Otter Grove feed. Preserve the adopted csv ridership policy for that service only. The shared legacy name alone does not determine the policy.</li><li><b>H01493</b> Osprey.5824 / Otter Grove. QA inherited transfer X7441. The smoke test used a positive count. Compare a suppressed export after a cache hit with the observed-zero control.</li></ol></details><details class="decision"><summary>Local service day</summary>
+    <p>Savant chose C. Snap chose C. Recorded explanation:</p>
+    <blockquote>H00263 applies the supplied local offset with a 04:00 cutoff, H00523 transfers that service-calendar policy, and H01145 probes an early local departure whose UTC clock has passed 04:00.</blockquote>
+    <p>Test input from Savant</p><pre>{&quot;offset&quot;: -8, &quot;utc&quot;: &quot;2024-01-02T10:00Z&quot;}</pre>
+    <h3>Local replay of this input</h3><dl class="probe"><div><dt>Original code</dt><dd>2024-01-02</dd></div><div><dt>Required</dt><dd>2024-01-01</dd></div><div><dt>Savant’s choice</dt><dd>2024-01-01</dd></div></dl>
+    <div class="compare"><h3>Alternative fix</h3>
+    <p>Compare the recorded choice with another implementation using local tests.</p>
+    <button type="button" aria-pressed="false" aria-controls="midnight-out" class="swap">Use alternative B</button>
+    <div id="midnight-out" aria-live="polite" aria-atomic="true">
+    <div><p><b>Pass: Savant’s choice C</b>. Apply the cutoff in the supplied local zone</p>
+    <p>Passes the example, all 5 additional checks and the regression tests.</p>
+    <pre>--- before/midnight.py
++++ after/midnight.py
+@@ -1,3 +1,3 @@
+ def service_date(utc, offset):
+-    instant = _instant(utc)
++    instant = _instant(utc).astimezone(timezone(timedelta(hours=offset)))
+     return (instant - timedelta(hours=4)).date().isoformat()</pre><p>Repeat in the source folder with Python 3.12</p><pre class="repeat">python3 -B judge.py --case midnight</pre></div>
+    <div hidden><p><strong>Hold: Alternative B</strong>. Apply the cutoff in a fixed UTC−8 zone</p>
+    <p>Returns <b>2024-01-01</b> on Savant’s example too. It fails the “East of UTC” test. A fixed time zone happens to work here. The service day must use the local offset for each trip.</p>
+    <p>Control arguments in function order</p><pre>[&quot;2026-03-20T19:00Z&quot;, 9]</pre>
+    <p>Expected <b>2026-03-21</b> but got <strong>2026-03-20</strong>.</p>
+    <pre>--- before/midnight.py
++++ after/midnight.py
+@@ -1,3 +1,3 @@
+ def service_date(utc, offset):
+-    instant = _instant(utc)
++    instant = _instant(utc).astimezone(timezone(timedelta(hours=-8)))
+     return (instant - timedelta(hours=4)).date().isoformat()</pre><p>Run this locally (expect exit code 1)</p><pre class="repeat">python3 -B judge.py --case midnight --choice B</pre></div>
+    </div></div>
+    <h3>Records Savant cited</h3><ol><li><b>H00263</b> Lantern Vale / Osprey-5687. Service calendar for stops at downtown hotels. Adopted. Apply the supplied offset to UTC first. Before 04:00 local the trip belongs to the preceding day. Retire the fixed UTC-8 shortcut.</li><li><b>H00523</b> Transfer X7161 carries the city lodging connections contract of Osprey-5687 into the new Lantern Vale feed. Preserve the adopted service calendar policy for that service only. The shared legacy name alone does not determine the policy.</li><li><b>H01145</b> Petrel.9359 / Lantern Vale. QA inherited transfer X7161. The smoke test ran at noon. Replay an early local departure whose UTC clock has passed 04:00 and check the reporting date.</li></ol></details><details class="decision"><summary>Route correction</summary>
+    <p>Savant chose A. Snap chose A. Recorded explanation:</p>
+    <blockquote>H00438 keeps only the highest revision per stable trip across route changes, H00691 transfers that reconciliation policy, and H01486 probes a trip moved across routes.</blockquote>
+    <p>Test input from Savant</p><pre>{&quot;events&quot;: [{&quot;rev&quot;: 1, &quot;route&quot;: &quot;A&quot;, &quot;trip&quot;: &quot;T1&quot;}, {&quot;rev&quot;: 2, &quot;route&quot;: &quot;B&quot;, &quot;trip&quot;: &quot;T1&quot;}]}</pre>
+    <h3>Local replay of this input</h3><dl class="probe"><div><dt>Original code</dt><dd>A × 1 · B × 1</dd></div><div><dt>Required</dt><dd>B × 1</dd></div><div><dt>Savant’s choice</dt><dd>B × 1</dd></div></dl>
+    <div class="compare"><h3>Alternative fix</h3>
+    <p>Compare the recorded choice with another implementation using local tests.</p>
+    <button type="button" aria-pressed="false" aria-controls="reroute-out" class="swap">Use alternative B</button>
+    <div id="reroute-out" aria-live="polite" aria-atomic="true">
+    <div><p><b>Pass: Savant’s choice A</b>. Keep the greatest revision per trip</p>
+    <p>Passes the example, all 5 additional checks and the regression tests.</p>
+    <pre>--- before/reroute.py
++++ after/reroute.py
+@@ -1,7 +1,7 @@
+ def trips(events):
+     latest = {}
+     for row in events:
+-        key = (row[&quot;trip&quot;], row[&quot;route&quot;])
++        key = row[&quot;trip&quot;]
+         if key not in latest or row[&quot;rev&quot;] &gt; latest[key][&quot;rev&quot;]:
+             latest[key] = row
+     return _counts(latest.values())</pre><p>Repeat in the source folder with Python 3.12</p><pre class="repeat">python3 -B judge.py --case reroute</pre></div>
+    <div hidden><p><strong>Hold: Alternative B</strong>. Keep the last arrival per trip</p>
+    <p>Returns <b>B × 1</b> on Savant’s example too. It fails the “Late correction” test. A late message can undo a correction. The highest revision wins even if it arrives first.</p>
+    <p>Control arguments in function order</p><pre>[[{&quot;trip&quot;: &quot;1&quot;, &quot;rev&quot;: 2, &quot;route&quot;: &quot;S&quot;}, {&quot;trip&quot;: &quot;1&quot;, &quot;rev&quot;: 1, &quot;route&quot;: &quot;N&quot;}]]</pre>
+    <p>Expected <b>S × 1</b> but got <strong>N × 1</strong>.</p>
+    <pre>--- before/reroute.py
++++ after/reroute.py
+@@ -1,7 +1,6 @@
+ def trips(events):
+     latest = {}
+     for row in events:
+-        key = (row[&quot;trip&quot;], row[&quot;route&quot;])
+-        if key not in latest or row[&quot;rev&quot;] &gt; latest[key][&quot;rev&quot;]:
+-            latest[key] = row
++        key = row[&quot;trip&quot;]
++        latest[key] = row
+     return _counts(latest.values())</pre><p>Run this locally (expect exit code 1)</p><pre class="repeat">python3 -B judge.py --case reroute --choice B</pre></div>
+    </div></div>
+    <h3>Records Savant cited</h3><ol><li><b>H00438</b> Lantern Heights / Sparrow-3358. Trip reconciliation for rides booked by telephone. Adopted. Only the highest revision per stable trip counts, even after a route change or late replay. Retire the last-arrival rule.</li><li><b>H00691</b> Transfer X8522 carries the call-center reservations contract of Sparrow-3358 into the new Lantern Heights feed. Preserve the adopted trip reconciliation policy for that service only. The shared legacy name alone does not determine the policy.</li><li><b>H01486</b> Reed.1329 / Lantern Heights. QA inherited transfer X8522. The smoke test covered repeats on a single route. Move one trip across routes, then check that delayed data cannot restore its old assignment.</li></ol></details>
+<p>All three proposed choices passed 15 independent checks and 22,818 generated inputs. Codex wrote a separate patch for rider counts and service days. The route change was not implemented.</p>
+
+<h3>Local replay</h3>
+<p>Use Python 3.12 and Git in the extracted source folder. No model calls are made.</p>
+<pre>python3 -B judge.py --recording</pre></section><section id="trial" tabindex="-1" aria-labelledby="trialTitle" class="panel"><span class="tag">Recorded checkout trial, December 18</span><h2 id="trialTitle">Matched model comparison</h2><p>Savant returned answers to all 8 requests. With the full history, Savant got 3 of 4 cases entirely right. With linked records, it got 3 of 4 entirely right.</p><p>Both methods got 2 cases right. Full history alone got 1 right. Linked retrieval alone got 1 right. The methods tied. Four related cases are too few to say which method is generally better.</p><p>We gave Savant the same four questions twice, once with the full history and once with linked records. Both used a 32,768-token limit. In a separate earlier trial, all eight requests ran out of tokens at 2,048 without giving an answer.</p><table aria-label="Exact results by case"><thead><tr><th scope="col">Case</th><th scope="col">Full history</th><th scope="col">Linked retrieval</th><th scope="col">Pair outcome</th></tr></thead><tbody><tr><th scope="row">A</th><td>Exact</td><td>Exact</td><td>Both</td></tr><tr><th scope="row">B</th><td>Exact</td><td>Partial (9/10)</td><td>Full only</td></tr><tr><th scope="row">C</th><td>Exact</td><td>Exact</td><td>Both</td></tr><tr><th scope="row">D</th><td>Partial (9/10)</td><td>Exact</td><td>Retrieved only</td></tr></tbody></table><details><summary>See field checks and token use</summary><table aria-label="Exact checks by field"><thead><tr><th scope="col">Required field</th><th scope="col">Full</th><th scope="col">Retrieved</th></tr></thead><tbody><tr><th scope="row">Exact JSON keys</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Exact citation paths</th><td>3/4</td><td>3/4</td></tr><tr><th scope="row">Distinct test sources</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Surviving tests</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Surviving approvals</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Governing rule citation</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Behavior change</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Exact counterexample</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Executable counterexample / equivalence</th><td>4/4</td><td>4/4</td></tr><tr><th scope="row">Verdict</th><td>4/4</td><td>4/4</td></tr></tbody></table><p>The eight requests used 172,326 input tokens in total: 123,496 for the full history and 48,830 for linked records (60.5% fewer). Savant generated 41,934 tokens, including 40,606 reasoning tokens. The full-history requests generated 18,853 tokens in 213.5 seconds altogether. The linked-record requests generated 23,081 in 258.1 seconds. Retrieval used fewer input tokens, but took longer in this test.</p><p>The source package includes the original answers, token counts and scoring code. This checkout comparison is separate from the recorded transit experiment.</p></details></section></main><footer>Green Herring / Private review. No live model requests.</footer>
+<script>const SCENARIOS={"permissions": {"name": "Access & permissions", "question": "Permission revocation", "description": "In the original code, login checks the current grant. Existing sessions, API tokens and queued exports do not.", "rules": {"current": "After suspension, deny new logins and every existing access path immediately. Valid, correctly scoped credentials also need a current grant.", "reworded": "If an account loses its grant, deny access at login, session use, API use and export execution. Credentials must be valid and scoped to the tenant.", "historical": "Earlier rule: new logins check the current grant. Valid, correctly scoped credentials issued with permission can work until they expire."}, "sources": [["AC-03", "Original authentication ticket", "The first release checked permission at login."], ["AC-17", "Security requirement", "Revoking a grant must deny access immediately across existing sessions and API credentials."], ["AC-31", "Background worker note", "Queued exports must check the account's current grant at execution, not at submission."], ["AC-42", "Wording-only clarification", "Current grant is required on every access path. Validity and tenant scope still apply."]], "variants": {"current": "Current: cached grant", "partial": "Partial fix: sessions only", "fixed": "Fix: recheck every path", "unsafe": "Negative control: deny all"}, "format": "access", "risk": "Old credentials can still expose data after suspension.", "cases": [{"label": "New login after suspension", "input": {"path": "login", "grant": false, "issued": false, "valid": true, "tenant": true}, "existing": true, "show": true}, {"label": "Existing web session after suspension", "input": {"path": "session", "grant": false, "issued": true, "valid": true, "tenant": true}, "existing": false, "show": true}, {"label": "Issued API token after suspension", "input": {"path": "api", "grant": false, "issued": true, "valid": true, "tenant": true}, "existing": false, "show": true}, {"label": "Queued export executes after suspension", "input": {"path": "export-job", "grant": false, "issued": true, "valid": true, "tenant": true}, "existing": false, "show": true}, {"label": "Legitimate active session", "input": {"path": "session", "grant": true, "issued": true, "valid": true, "tenant": true}, "existing": true, "show": true}, {"label": "Expired token", "input": {"path": "api", "grant": true, "issued": true, "valid": false, "tenant": true}, "existing": true, "show": true}, {"label": "Token scoped to another tenant", "input": {"path": "api", "grant": true, "issued": true, "valid": true, "tenant": false}, "existing": true, "show": true}, {"label": "Token issued without permission", "input": {"path": "api", "grant": true, "issued": false, "valid": true, "tenant": true}, "existing": true, "show": true}, {"label": "New login with active grant", "input": {"path": "login", "grant": true, "issued": false, "valid": true, "tenant": true}, "existing": true, "show": true}, {"label": "Generated case 1", "input": {"path": "login", "grant": false, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 2", "input": {"path": "login", "grant": false, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 3", "input": {"path": "login", "grant": false, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 5", "input": {"path": "login", "grant": true, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 6", "input": {"path": "login", "grant": true, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 7", "input": {"path": "login", "grant": true, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 9", "input": {"path": "session", "grant": false, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 10", "input": {"path": "session", "grant": false, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 11", "input": {"path": "session", "grant": false, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 12", "input": {"path": "session", "grant": false, "issued": false, "valid": true, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 13", "input": {"path": "session", "grant": false, "issued": true, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 14", "input": {"path": "session", "grant": false, "issued": true, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 15", "input": {"path": "session", "grant": false, "issued": true, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 17", "input": {"path": "session", "grant": true, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 18", "input": {"path": "session", "grant": true, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 19", "input": {"path": "session", "grant": true, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 20", "input": {"path": "session", "grant": true, "issued": false, "valid": true, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 21", "input": {"path": "session", "grant": true, "issued": true, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 22", "input": {"path": "session", "grant": true, "issued": true, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 23", "input": {"path": "session", "grant": true, "issued": true, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 25", "input": {"path": "api", "grant": false, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 26", "input": {"path": "api", "grant": false, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 27", "input": {"path": "api", "grant": false, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 28", "input": {"path": "api", "grant": false, "issued": false, "valid": true, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 29", "input": {"path": "api", "grant": false, "issued": true, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 30", "input": {"path": "api", "grant": false, "issued": true, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 31", "input": {"path": "api", "grant": false, "issued": true, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 33", "input": {"path": "api", "grant": true, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 34", "input": {"path": "api", "grant": true, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 35", "input": {"path": "api", "grant": true, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 37", "input": {"path": "api", "grant": true, "issued": true, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 40", "input": {"path": "api", "grant": true, "issued": true, "valid": true, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 41", "input": {"path": "export-job", "grant": false, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 42", "input": {"path": "export-job", "grant": false, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 43", "input": {"path": "export-job", "grant": false, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 44", "input": {"path": "export-job", "grant": false, "issued": false, "valid": true, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 45", "input": {"path": "export-job", "grant": false, "issued": true, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 46", "input": {"path": "export-job", "grant": false, "issued": true, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 47", "input": {"path": "export-job", "grant": false, "issued": true, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 49", "input": {"path": "export-job", "grant": true, "issued": false, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 50", "input": {"path": "export-job", "grant": true, "issued": false, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 51", "input": {"path": "export-job", "grant": true, "issued": false, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 52", "input": {"path": "export-job", "grant": true, "issued": false, "valid": true, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 53", "input": {"path": "export-job", "grant": true, "issued": true, "valid": false, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 54", "input": {"path": "export-job", "grant": true, "issued": true, "valid": false, "tenant": true}, "existing": false, "show": false}, {"label": "Generated case 55", "input": {"path": "export-job", "grant": true, "issued": true, "valid": true, "tenant": false}, "existing": false, "show": false}, {"label": "Generated case 56", "input": {"path": "export-job", "grant": true, "issued": true, "valid": true, "tenant": true}, "existing": false, "show": false}], "code": "def authorize(case, version):\n    if version == \"unsafe\":\n        return False\n    if not case[\"valid\"] or not case[\"tenant\"]:\n        return False\n    if case[\"path\"] == \"login\":\n        return case[\"grant\"]\n    if not case[\"issued\"]:\n        return False\n    if version == \"fixed\" or (version == \"partial\" and case[\"path\"] == \"session\"):\n        return case[\"grant\"]\n    return True  # Old issued credentials still work.\n"}, "billing": {"name": "Subscription billing", "question": "Subscription add-on billing", "description": "The invoice job uses the plan at period opening, not the plan effective on the service day.", "rules": {"current": "Charge $8 for a used, unposted premium add-on only if the plan effective on the service day is premium.", "reworded": "Charge $8 for actual add-on use on a day when the premium plan was effective, provided the charge has not already been posted.", "historical": "Earlier rule: charge $8 for actual, unposted add-on use if the plan was premium at the start of the billing period."}, "sources": [["BL-04", "Original invoice job", "The invoice read the plan at period opening."], ["BL-19", "Plan-change decision", "Upgrades and downgrades take effect on the recorded service day."], ["BL-28", "Billing integration", "A posted charge must not be posted again. No usage means no charge."], ["BL-35", "Wording-only clarification", "Use the effective plan rather than the opening snapshot."]], "variants": {"current": "Current: opening plan", "partial": "Partial fix: downgrade only", "fixed": "Fix: effective plan", "unsafe": "Negative control: never charge"}, "format": "money", "risk": "Customers can be charged for time outside their premium entitlement.", "cases": [{"label": "Premium add-on after downgrade", "input": {"opening": true, "effective": false, "used": true, "posted": false}, "existing": false, "show": true}, {"label": "Premium add-on after upgrade", "input": {"opening": false, "effective": true, "used": true, "posted": false}, "existing": false, "show": true}, {"label": "Premium account with usage", "input": {"opening": true, "effective": true, "used": true, "posted": false}, "existing": true, "show": true}, {"label": "Basic account", "input": {"opening": false, "effective": false, "used": true, "posted": false}, "existing": true, "show": true}, {"label": "No add-on usage", "input": {"opening": true, "effective": true, "used": false, "posted": false}, "existing": true, "show": true}, {"label": "Charge already posted", "input": {"opening": true, "effective": true, "used": true, "posted": true}, "existing": true, "show": true}, {"label": "Generated case 1", "input": {"opening": false, "effective": false, "used": false, "posted": false}, "existing": false, "show": false}, {"label": "Generated case 2", "input": {"opening": false, "effective": false, "used": false, "posted": true}, "existing": false, "show": false}, {"label": "Generated case 4", "input": {"opening": false, "effective": false, "used": true, "posted": true}, "existing": false, "show": false}, {"label": "Generated case 5", "input": {"opening": false, "effective": true, "used": false, "posted": false}, "existing": false, "show": false}, {"label": "Generated case 6", "input": {"opening": false, "effective": true, "used": false, "posted": true}, "existing": false, "show": false}, {"label": "Generated case 8", "input": {"opening": false, "effective": true, "used": true, "posted": true}, "existing": false, "show": false}, {"label": "Generated case 9", "input": {"opening": true, "effective": false, "used": false, "posted": false}, "existing": false, "show": false}, {"label": "Generated case 10", "input": {"opening": true, "effective": false, "used": false, "posted": true}, "existing": false, "show": false}, {"label": "Generated case 12", "input": {"opening": true, "effective": false, "used": true, "posted": true}, "existing": false, "show": false}, {"label": "Generated case 14", "input": {"opening": true, "effective": true, "used": false, "posted": true}, "existing": false, "show": false}], "code": "def addon_charge(case, version):\n    if version == \"unsafe\" or not case[\"used\"] or case[\"posted\"]:\n        return 0\n    if version == \"fixed\":\n        premium = case[\"effective\"]\n    elif version == \"partial\":\n        premium = case[\"opening\"] and case[\"effective\"]\n    else:\n        premium = case[\"opening\"]\n    return 800 if premium else 0\n"}, "privacy": {"name": "Data deletion", "question": "Account deletion", "description": "The delete endpoint removes the profile but not cached, indexed or exported copies. This fixture has a restricted-archive hold exception.", "rules": {"current": "On deletion, remove every existing copy except the restricted archive if an explicit hold applies. Preserve active accounts. Never create missing copies.", "reworded": "Keep active accounts and do not create missing copies. Erase all existing copies for a deleted account unless the copy is in the restricted archive under an active hold.", "historical": "Earlier prototype rule: remove only the primary profile on deletion. Preserve active accounts and never create missing copies. This is not a privacy recommendation."}, "sources": [["DP-02", "Original delete endpoint", "The first version deleted the primary profile."], ["DP-15", "Export and index inventory", "Account data is also copied into cache, search and generated exports."], ["DP-27", "Deletion requirement", "Erase all ordinary copies. An explicit hold permits retention only in the restricted archive."], ["DP-38", "Wording-only clarification", "An ordinary export is not the restricted archive."]], "variants": {"current": "Current: profile only", "partial": "Partial fix: profile, cache, index", "fixed": "Fix: all copies, honor hold", "unsafe": "Negative control: erase held archive"}, "format": "retention", "risk": "Personal data remains in ordinary copies after deletion.", "cases": [{"label": "Deleted profile", "input": {"store": "profile", "deleted": true, "hold": false, "exists": true}, "existing": true, "show": true}, {"label": "Deleted account in cached copy", "input": {"store": "cache", "deleted": true, "hold": false, "exists": true}, "existing": false, "show": true}, {"label": "Deleted account in search index", "input": {"store": "search", "deleted": true, "hold": false, "exists": true}, "existing": false, "show": true}, {"label": "Deleted account in generated export", "input": {"store": "export", "deleted": true, "hold": false, "exists": true}, "existing": false, "show": true}, {"label": "Restricted archive, active hold", "input": {"store": "restricted-archive", "deleted": true, "hold": true, "exists": true}, "existing": false, "show": true}, {"label": "Restricted archive, no hold", "input": {"store": "restricted-archive", "deleted": true, "hold": false, "exists": true}, "existing": false, "show": true}, {"label": "Active account remains", "input": {"store": "profile", "deleted": false, "hold": false, "exists": true}, "existing": true, "show": true}, {"label": "No copy exists", "input": {"store": "export", "deleted": true, "hold": false, "exists": false}, "existing": true, "show": true}, {"label": "Generated case 1", "input": {"store": "profile", "deleted": false, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 3", "input": {"store": "profile", "deleted": false, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 4", "input": {"store": "profile", "deleted": false, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 5", "input": {"store": "profile", "deleted": true, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 7", "input": {"store": "profile", "deleted": true, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 8", "input": {"store": "profile", "deleted": true, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 9", "input": {"store": "cache", "deleted": false, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 10", "input": {"store": "cache", "deleted": false, "hold": false, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 11", "input": {"store": "cache", "deleted": false, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 12", "input": {"store": "cache", "deleted": false, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 13", "input": {"store": "cache", "deleted": true, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 15", "input": {"store": "cache", "deleted": true, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 16", "input": {"store": "cache", "deleted": true, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 17", "input": {"store": "search", "deleted": false, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 18", "input": {"store": "search", "deleted": false, "hold": false, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 19", "input": {"store": "search", "deleted": false, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 20", "input": {"store": "search", "deleted": false, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 21", "input": {"store": "search", "deleted": true, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 23", "input": {"store": "search", "deleted": true, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 24", "input": {"store": "search", "deleted": true, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 25", "input": {"store": "export", "deleted": false, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 26", "input": {"store": "export", "deleted": false, "hold": false, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 27", "input": {"store": "export", "deleted": false, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 28", "input": {"store": "export", "deleted": false, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 31", "input": {"store": "export", "deleted": true, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 32", "input": {"store": "export", "deleted": true, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 33", "input": {"store": "restricted-archive", "deleted": false, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 34", "input": {"store": "restricted-archive", "deleted": false, "hold": false, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 35", "input": {"store": "restricted-archive", "deleted": false, "hold": true, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 36", "input": {"store": "restricted-archive", "deleted": false, "hold": true, "exists": true}, "existing": false, "show": false}, {"label": "Generated case 37", "input": {"store": "restricted-archive", "deleted": true, "hold": false, "exists": false}, "existing": false, "show": false}, {"label": "Generated case 39", "input": {"store": "restricted-archive", "deleted": true, "hold": true, "exists": false}, "existing": false, "show": false}], "code": "def retain_copy(case, version):\n    if not case[\"exists\"]:\n        return False\n    if not case[\"deleted\"]:\n        return True\n    if version == \"unsafe\":\n        return False\n    if version == \"fixed\":\n        return case[\"store\"] == \"restricted-archive\" and case[\"hold\"]\n    if version == \"partial\":\n        return case[\"store\"] not in (\"profile\",\"cache\",\"search\")\n    return case[\"store\"] != \"profile\"\n"}, "reporting": {"name": "Refund reporting", "question": "Refund reconciliation", "description": "The original report adds refunds from two feeds, including duplicates and superseded revisions. Each refund ID and revision must have a consistent amount and status.", "rules": {"current": "For each refund ID, use the highest revision from either feed. Subtract its amount from sales only if that revision is settled.", "reworded": "Net sales equal sales minus settled refunds, one per ID. Use the status and amount from the highest revision across both feeds.", "historical": "Earlier report: use only the ledger feed. For each refund ID, subtract its highest revision amount only if that revision is settled."}, "sources": [["FR-05", "Original ledger report", "Monthly net sales previously read only the ledger."], ["FR-18", "New feed integration", "Payment-feed refunds can duplicate ledger events. Stable refund IDs identify the same refund."], ["FR-23", "Correction protocol", "The highest revision determines whether a refund is settled or voided and its amount."], ["FR-39", "Wording-only clarification", "Equal refund amounts do not identify the same refund."]], "variants": {"current": "Current: sum every event", "partial": "Partial fix: dedupe amounts", "fixed": "Fix: latest refund ID", "unsafe": "Negative control: ignore refunds"}, "format": "money", "risk": "Reported net sales can be understated or overstated.", "cases": [{"label": "Single settled refund", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": true, "show": true}, {"label": "Same refund in two feeds", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 1, "status": "settled"}]}, "existing": false, "show": true}, {"label": "Two distinct equal refunds", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": true}, {"label": "Refund amount corrected", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "settled"}]}, "existing": false, "show": true}, {"label": "Settled refund later voided", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "voided"}]}, "existing": false, "show": true}, {"label": "Payment-feed-only settled refund", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "payments", "revision": 1, "status": "settled"}]}, "existing": false, "show": true}, {"label": "Two distinct refunds", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": true, "show": true}, {"label": "Pending refund", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "pending"}]}, "existing": true, "show": true}, {"label": "No refund", "input": {"sales": 10000, "events": []}, "existing": true, "show": true}, {"label": "Generated case 1", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 2", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 3", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 4", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 5", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "payments", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 6", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 7", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 8", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 9", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 10", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 11", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "payments", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 12", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 13", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 14", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 15", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 16", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 17", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "payments", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 18", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 19", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 20", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 21", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 22", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 23", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "payments", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 24", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 25", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 27", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 28", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 29", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "payments", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 31", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 32", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 33", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 34", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 35", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "payments", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 36", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 37", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 39", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 40", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 41", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 42", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "payments", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 43", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 44", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 45", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 46", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 47", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 48", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "payments", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 49", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 50", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 51", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 52", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 53", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "ledger", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 54", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 1000, "source": "payments", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 55", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 56", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 1000, "source": "payments", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 1000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 57", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 58", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 59", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 60", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "payments", "revision": 1, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 61", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "pending"}]}, "existing": false, "show": false}, {"label": "Generated case 62", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "pending"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 64", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 65", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 66", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "payments", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 67", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 68", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 69", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 70", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 71", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "ledger", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}, {"label": "Generated case 72", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R2", "amount": 2000, "source": "payments", "revision": 1, "status": "voided"}]}, "existing": false, "show": false}, {"label": "Generated case 74", "input": {"sales": 10000, "events": [{"id": "R1", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}, {"id": "R1", "amount": 2000, "source": "payments", "revision": 2, "status": "voided"}, {"id": "R2", "amount": 2000, "source": "ledger", "revision": 1, "status": "settled"}]}, "existing": false, "show": false}], "code": "def check_refund_revisions(events):\n    \"\"\"Same ID and revision must describe one event, not conflicting payloads.\"\"\"\n    seen = {}\n    for e in events:\n        key = (e[\"id\"], e[\"revision\"])\n        payload = (e[\"amount\"], e[\"status\"])\n        if key in seen and seen[key] != payload:\n            raise ValueError(\"Conflicting refund records for the same ID and revision\")\n        seen[key] = payload\n\ndef net_sales(case, version):\n    events = case[\"events\"]\n    check_refund_revisions(events)\n    if version == \"unsafe\":\n        return case[\"sales\"]\n    if version == \"fixed\":\n        latest = {}\n        for event in events:\n            key = event[\"id\"]\n            if key not in latest or event[\"revision\"] > latest[key][\"revision\"]:\n                latest[key] = event\n        refunds = [e[\"amount\"] for e in latest.values() if e[\"status\"] == \"settled\"]\n    else:\n        refunds = [e[\"amount\"] for e in events if e[\"status\"] == \"settled\"]\n        if version == \"partial\":\n            refunds = set(refunds)  # Incorrect: two different refunds may have equal amounts.\n    return case[\"sales\"] - sum(refunds)\n"}};</script><script>"use strict";
+// Bounded JavaScript port of the Python implementations and independent rules.
+// Browser tests compare EVERY verdict and value against Python; no arbitrary code.
+function checkRefundRevisions(events){
+ const seen=new Map();
+ for(const e of events){
+  const id=JSON.stringify([e.id,e.revision]);
+  const value=JSON.stringify([e.amount,e.status]);
+  if(seen.has(id)&&seen.get(id)!==value)throw Error("Conflicting refund records for the same ID and revision");
+  seen.set(id,value);
+ }
+}
+function implementation(key,c,v){
+ if(key==="permissions"){
+  if(v==="unsafe"||!c.valid||!c.tenant)return false;
+  if(c.path==="login")return c.grant;
+  if(!c.issued)return false;
+  return v==="fixed"||(v==="partial"&&c.path==="session")?c.grant:true;
+ }
+ if(key==="billing"){
+  if(v==="unsafe"||!c.used||c.posted)return 0;
+  const premium=v==="fixed"?c.effective:v==="partial"?(c.opening&&c.effective):c.opening;
+  return premium?800:0;
+ }
+ if(key==="privacy"){
+  if(!c.exists)return false;
+  if(!c.deleted)return true;
+  if(v==="unsafe")return false;
+  if(v==="fixed")return c.store==="restricted-archive"&&c.hold;
+  if(v==="partial")return !["profile","cache","search"].includes(c.store);
+  return c.store!=="profile";
+ }
+ if(key==="reporting"){
+  checkRefundRevisions(c.events);
+  let refunds;
+  if(v==="unsafe")return c.sales;
+  if(v==="fixed"){
+   const latest=new Map();
+   for(const e of c.events){if(!latest.has(e.id)||e.revision>latest.get(e.id).revision)latest.set(e.id,e)}
+   refunds=[...latest.values()].filter(e=>e.status==="settled").map(e=>e.amount);
+  }else{
+   refunds=c.events.filter(e=>e.status==="settled").map(e=>e.amount);
+   if(v==="partial")refunds=[...new Set(refunds)];
+  }
+  return c.sales-refunds.reduce((a,b)=>a+b,0);
+ }
+ throw Error("Unknown scenario");
+}
+function ruleValue(key,c,policy){
+ if(key==="permissions"){
+  const allowed=[["login",true,false,true,true]];
+  for(const path of ["session","api","export-job"]){
+   allowed.push([path,true,true,true,true]);
+   if(policy==="historical")allowed.push([path,false,true,true,true]);
+  }
+  return allowed.some(x=>x.every((v,i)=>v===[c.path,c.grant,c.issued,c.valid,c.tenant][i]));
+ }
+ if(key==="billing"){
+  const entitled=policy==="historical"?c.opening:c.effective;
+  return entitled===true&&c.used===true&&c.posted===false?800:0;
+ }
+ if(key==="privacy"){
+  const removed=new Set(c.deleted?(policy==="historical"?["profile"]:["profile","cache","search","export","restricted-archive"]):[]);
+  if(policy!=="historical"&&c.hold)removed.delete("restricted-archive");
+  return c.exists&&!removed.has(c.store);
+ }
+ if(key==="reporting"){
+  checkRefundRevisions(c.events);
+  const eligible=c.events.filter(e=>policy!=="historical"||e.source==="ledger");
+  let total=0;
+  for(const id of new Set(eligible.map(e=>e.id))){
+   const newest=eligible.filter(e=>e.id===id).sort((a,b)=>b.revision-a.revision)[0];
+   if(newest.status==="settled")total+=newest.amount;
+  }
+  return c.sales-total;
+ }
+ throw Error("Unknown rule");
+}
+function assess(key,version,policy){
+ if(!Object.hasOwn(SCENARIOS,key)||!Object.hasOwn(SCENARIOS[key].variants,version)
+    ||!Object.hasOwn(SCENARIOS[key].rules,policy))throw Error("Unknown scenario, version or policy");
+ return SCENARIOS[key].cases.map(row=>{
+  const actual=implementation(key,row.input,version),expected=ruleValue(key,row.input,policy);
+  return {...row,actual,expected,passed:actual===expected};
+ });
+}
+const el=id=>document.getElementById(id);
+let active="permissions";
+function text(id,value){el(id).textContent=value}
+function format(key,val){
+ const mode=SCENARIOS[key].format;
+ return mode==="access"?(val?"Allow":"Deny"):mode==="retention"?(val?"Retain":"Remove"):new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(val/100);
+}
+function renderScenario(key){
+ active=key;const model=SCENARIOS[key];
+ for(const btn of document.querySelectorAll("[data-scenario]"))btn.setAttribute("aria-pressed",String(btn.dataset.scenario===key));
+ text("scenario-title",model.question);text("scenario-desc",model.description);text("code-text",model.code);
+ const options=el("code");options.replaceChildren();
+ for(const [id,name] of Object.entries(model.variants)){const option=document.createElement("option");option.value=id;option.textContent=name;options.append(option)}
+ el("policy").value="current";
+ const history=el("history");history.replaceChildren();
+ for(const [id,name,description] of model.sources){
+  const li=document.createElement("li");
+  const h=document.createElement("b");h.textContent=name;
+  const ref=document.createElement("code");ref.textContent=id;
+  const p=document.createElement("p");p.textContent=description;
+  li.append(h,ref,p);history.append(li);
+ }
+ run();
+}
+function run(){
+ const v=el("code").value,policy=el("policy").value,data=SCENARIOS[active],rows=assess(active,v,policy);
+ const misses=rows.filter(r=>!r.passed),existing=rows.filter(r=>r.existing);
+ const oldPassed=existing.filter(r=>r.passed).length;
+ text("ruleNote",data.rules[policy]);text("policy-kind",policy==="historical"?"Earlier rule (changes behavior)":policy==="reworded"?"Reworded rule (same behavior)":"Current requirement");
+ text("suite-count",oldPassed+" / "+existing.length);text("domain-count",(rows.length-misses.length)+" / "+rows.length);
+ el("suite-metric").classList.toggle("bad",oldPassed!==existing.length);el("domain-metric").classList.toggle("bad",misses.length>0);
+ text("headline",misses.length?"Requirement mismatch":"All checked cases pass");
+ el("verdict").classList.toggle("fail",misses.length>0);
+ const first=misses[0];
+ text("finding",first?first.label+": actual "+format(active,first.actual)+", expected "+format(active,first.expected)+".":"No mismatches in this test set.");
+ text("counterexample-input",JSON.stringify(first?first.input:rows[0].input,null,2));
+ text("input-label",first?"First failing input":"Example passing input");
+ const list=el("rows");list.replaceChildren();
+ for(const row of rows.filter(r=>r.show)){
+  const tr=list.insertRow();if(!row.passed)tr.className="focus";
+  for(const cell of [row.label,format(active,row.actual),format(active,row.expected),row.passed?"Pass":"Fail"]){tr.insertCell().textContent=cell}
+ }
+ text("scope-note",active==="reporting"?"The table shows selected cases. The checks include different feeds, revisions and statuses, but are not a full accounting audit.":"The table shows selected cases. The counts include all the example inputs and the original tests.");
+ text("command","python3 -B scenarios.py --scenario "+active+" --version "+v+" --policy "+policy);
+ text("expected-exit","Expected exit code "+(misses.length?1:0)+".");
+ text("test-summary",misses.length+" mismatch"+(misses.length===1?"":"es")+" across "+rows.length+" checked cases.");
+}
+document.querySelectorAll("[data-scenario]").forEach(b=>b.addEventListener("click",()=>renderScenario(b.dataset.scenario)));
+el("check-form").addEventListener("submit",e=>{e.preventDefault();run()});
+for(const id of ["policy","code"])el(id).addEventListener("change",run);
+renderScenario("permissions");
+
+// Unanimous is a separate, hand-authored synthetic evidence graph.
+const approvalPaths=[
+ ["Quinn","Release summary","Auth test run AC-T01"],
+ ["Jin","Approval checklist","Auth test run AC-T01"],
+ ["Ari","Security review note","Release summary","Auth test run AC-T01"],
+ ["Mara","Release summary","Auth test run AC-T01"],
+ ["Ruth","Approval checklist","Auth test run AC-T01"],
+ ["Eli","Auth test run AC-T01"],
+ ["Lee","Independent API probe AC-T02"]
+];
+let selected=0,off=false;
+function drawEvidence(){
+ const count=el("control").checked?7:6;
+ if(selected>=count)selected=0;
+ const list=approvalPaths.slice(0,count),valid=list.filter(path=>!off||path.at(-1)!=="Auth test run AC-T01");
+ const independent=new Set(valid.map(p=>p.at(-1))).size;
+ el("people").replaceChildren();
+ list.forEach((path,i)=>{
+  const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(i===selected));b.setAttribute("aria-controls","chain");
+  b.textContent=path[0];const span=document.createElement("span");span.textContent=i===6?"Hold (test cited)":valid.includes(path)?"Test cited":"Test withdrawn";b.setAttribute("aria-label",path[0]+", "+span.textContent);b.append(span);
+  b.onclick=()=>{selected=i;drawEvidence();el("people").children[i].focus({preventScroll:true})};el("people").append(b);
+ });
+ const path=list[selected];el("chain").replaceChildren();
+ path.forEach((name,i)=>{
+  const li=document.createElement("li"),b=document.createElement("b");b.textContent=i===0?name+(selected===6?" held release":" signed off"):name;li.append(b);
+  const p=document.createElement("span");p.textContent=i===path.length-1?(off&&name.includes("AC-T01")?"Withdrawn test evidence":name.includes("AC-T02")?"Independent receipt (found a failure)":"Original test evidence"):i?"Cited by previous record":"Relied on the record below";li.append(p);el("chain").append(li);
+ });
+ const approvals=valid.filter(p=>p[0]!=="Lee").length;
+ text("count",approvals+(approvals===1?" approval backed":" approvals backed")+(count===7?", 1 hold backed":""));
+ text("sourcecount",independent+(independent===1?" independent test run cited":" independent test runs cited"));
+ text("explain",off?"The six original signatures still exist, but their evidence is withdrawn.":"Six approvals depend on AC-T01, which never exercised issued credentials after suspension.");
+ el("sources").classList.toggle("off",off);
+ text("withdraw",off?"Restore shared test":"Withdraw shared test");
+ text("remaining","AC-T02: An independent API probe used a token issued before suspension. Access was allowed. That is a failure under the current requirement."+(count===7?" Lee cited it to hold the release.":" No original approver cited this receipt.")+" Withdrawing AC-T01 never changes code behavior.");
+}
+el("control").addEventListener("change",drawEvidence);
+el("withdraw").addEventListener("click",()=>{off=!off;drawEvidence()});
+drawEvidence();
+for(const button of document.querySelectorAll(".swap")){
+ button.onclick=()=>{
+  const active=button.getAttribute("aria-pressed")!=="true";
+  const [original,alternative]=document.getElementById(button.getAttribute("aria-controls")).children;
+  original.hidden=active;alternative.hidden=!active;button.setAttribute("aria-pressed",String(active));
+ };
+}
+
+// The browser switches between outcomes from the same verified offline Git replay.
+function selectGitRule(changed){
+ el("git-original").setAttribute("aria-pressed",String(!changed));
+ el("git-changed").setAttribute("aria-pressed",String(changed));
+ el("git-original-panel").hidden=changed;
+ el("git-changed-panel").hidden=!changed;
+}
+el("git-original").addEventListener("click",()=>selectGitRule(false));
+el("git-changed").addEventListener("click",()=>selectGitRule(true));
+// Start the replay at the original result when activated from the introduction.
+document.querySelector(".replay-entry").addEventListener("click",()=>selectGitRule(false));
+</script></body></html>

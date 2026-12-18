@@ -1,0 +1,48 @@
+{
+  "cap": 32768,
+  "order": [
+    "a-full",
+    "b-retrieved",
+    "c-retrieved",
+    "d-full",
+    "a-retrieved",
+    "b-full",
+    "c-full",
+    "d-retrieved"
+  ],
+  "previous_ledger_sha256": "ee9f8e1cd08daa73f78c832d363180c067f39279aaaee08215c5a7b7525e81b3",
+  "requests": {
+    "a-full": {
+      "request_sha256": "b3ae0ee5bedfd0969f06ac085c01f8d0f8ea87accd10a629057022de9a2937f4",
+      "request_bytes": 128938
+    },
+    "b-retrieved": {
+      "request_sha256": "53464ce21553438b108c213dbe2b9bc61c45d6bd3dc1fb00d50a1fadc6303db1",
+      "request_bytes": 48696
+    },
+    "c-retrieved": {
+      "request_sha256": "51d6e41a57b7ee33df91e40c4a65a7403fa5d0a69cb041d0316382fcd7885dd0",
+      "request_bytes": 49689
+    },
+    "d-full": {
+      "request_sha256": "8522ce8e9632b151c9e57cea40da99e671c403c81a3f42455ec49331de1c6826",
+      "request_bytes": 129068
+    },
+    "a-retrieved": {
+      "request_sha256": "d65166bff1cc5addfa700bba31c019a611df6b96779b87fdc101f1327540b970",
+      "request_bytes": 47494
+    },
+    "b-full": {
+      "request_sha256": "f71bb1b8c7628e09072a462e53ea6e07156f307ee3fd968b5c5aca3691ac07a7",
+      "request_bytes": 128988
+    },
+    "c-full": {
+      "request_sha256": "9795a46a254a91401d8d15fd8be4a4273815d2b5c538f8d11c895db0f6869a19",
+      "request_bytes": 128766
+    },
+    "d-retrieved": {
+      "request_sha256": "b9cc67759dd951e6dc629710ce7f741aaaca604fa404359fdcdb188453688e67",
+      "request_bytes": 51700
+    }
+  }
+}

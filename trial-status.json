@@ -1,0 +1,171 @@
+{
+  "model": "subq-savant-1.4",
+  "attempts": 8,
+  "protocol_started": true,
+  "cap": 32768,
+  "revision": "direct matched allowance rerun v2",
+  "previous_attempts": 8,
+  "cumulative_attempts": 16,
+  "requests": [
+    {
+      "id": "a-full",
+      "records": 1042,
+      "bytes": 128937,
+      "sha256": "d8894b6f5f9419409ccd172b161af743a8d9e74a9919ac56f6b54ee312ed6f6c",
+      "prompt_sha256": "58c22883b34c241e2d0d5828d3171d4562b01fc97835953ccef4bec58614f2e3",
+      "request_sha256": "b3ae0ee5bedfd0969f06ac085c01f8d0f8ea87accd10a629057022de9a2937f4",
+      "request_bytes": 128938,
+      "status": "response",
+      "latency": 31.728,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 30886,
+        "completion_tokens": 2977,
+        "reasoning_tokens": 2791
+      },
+      "answer": "{\n  \"paths\": [\n    [\"R93854\", \"R78527\", \"R50617\"],\n    [\"R41600\", \"R22200\", \"R96166\", \"R50617\"],\n    [\"R10384\", \"R91067\", \"R22200\", \"R96166\", \"R50617\"],\n    [\"R11768\", \"R38633\", \"R78527\", \"R50617\"],\n    [\"R61110\", \"R50617\"],\n    [\"R22475\", \"R96166\", \"R50617\"]\n  ],\n  \"roots\": [\"R50617\"],\n  \"remaining_tests\": [\"R45939\"],\n  \"remaining_approvals\": [],\n  \"directive\": \"R81594\",\n  \"behavior_changed\": false,\n  \"counterexample_cents\": null,\n  \"verdict\": \"PASS\"\n}"
+    },
+    {
+      "id": "b-retrieved",
+      "records": 404,
+      "bytes": 48695,
+      "sha256": "6100c1075781c4f90b65f04085fe922b02f6b2256334f6b987321fa7ce0b4c70",
+      "prompt_sha256": "2f0ec7e4856197e7b41a2c7eea734544b9b79021d4f375073d6560a92c58c6b3",
+      "request_sha256": "53464ce21553438b108c213dbe2b9bc61c45d6bd3dc1fb00d50a1fadc6303db1",
+      "request_bytes": 48696,
+      "status": "response",
+      "latency": 54.568,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 12036,
+        "completion_tokens": 5056,
+        "reasoning_tokens": 4883
+      },
+      "answer": "{\"paths\":[[\"R69809\",\"R81390\"],[\"R69957\",\"R68242\"],[\"R31656\",\"R23248\",\"R68242\"],[\"R72882\",\"R50173\",\"R23248\",\"R68242\"],[\"R79915\",\"R41112\",\"R50173\",\"R23248\",\"R68242\"],[\"R70362\",\"R20904\",\"R65580\",\"R23248\",\"R68242\"],[\"R76342\",\"R65580\",\"R23248\",\"R68242\"]],\"roots\":[\"R81390\",\"R68242\"],\"remaining_tests\":[\"R81390\"],\"remaining_approvals\":[\"R69809\"],\"directive\":\"R57266\",\"behavior_changed\":true,\"counterexample_cents\":5000,\"verdict\":\"HOLD\"}"
+    },
+    {
+      "id": "c-retrieved",
+      "records": 412,
+      "bytes": 49688,
+      "sha256": "1275bdf733d16ac3cb249dfbacad83f4d3a4121c11dfb89ee9e1d11325642182",
+      "prompt_sha256": "3ac47a5d9743b8b86578907b8c55197576d1e2a3b45bfcd096ef498574fffbc8",
+      "request_sha256": "51d6e41a57b7ee33df91e40c4a65a7403fa5d0a69cb041d0316382fcd7885dd0",
+      "request_bytes": 49689,
+      "status": "response",
+      "latency": 62.731,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 12281,
+        "completion_tokens": 5318,
+        "reasoning_tokens": 5170
+      },
+      "answer": "{\"paths\":[[\"R35386\",\"R52425\",\"R28365\"],[\"R36855\",\"R58810\",\"R28365\"],[\"R62610\",\"R28365\"],[\"R63354\",\"R74828\",\"R52425\",\"R28365\"],[\"R93754\",\"R52429\",\"R58810\",\"R28365\"],[\"R97919\",\"R54120\",\"R52429\",\"R58810\",\"R28365\"]],\"roots\":[\"R28365\"],\"remaining_tests\":[\"R47894\"],\"remaining_approvals\":[],\"directive\":\"R89948\",\"behavior_changed\":true,\"counterexample_cents\":5000,\"verdict\":\"HOLD\"}"
+    },
+    {
+      "id": "d-full",
+      "records": 1043,
+      "bytes": 129067,
+      "sha256": "d2ed8662551e0d466ea81ebf9a5c8103c9914fe1441aafb6336f9d29dfd65ece",
+      "prompt_sha256": "c6b9a92c8eb44ac2a7118fbdee5eba482da3f4303a23487d15f4aca4d45cc488",
+      "request_sha256": "8522ce8e9632b151c9e57cea40da99e671c403c81a3f42455ec49331de1c6826",
+      "request_bytes": 129068,
+      "status": "response",
+      "latency": 61.14,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 30898,
+        "completion_tokens": 4552,
+        "reasoning_tokens": 4397
+      },
+      "answer": "{\"paths\":[[\"R63269\",\"R91095\",\"R70257\"],[\"R53135\",\"R49712\",\"R91095\",\"R70257\"],[\"R53603\",\"R83488\",\"R82457\",\"R70257\"],[\"R41178\",\"R17036\",\"R83488\",\"R82457\",\"R70257\"],[\"R48789\",\"R82457\",\"R70257\"],[\"R65981\",\"R43379\"]],\"roots\":[\"R70257\",\"R43379\"],\"remaining_tests\":[\"R43379\"],\"remaining_approvals\":[\"R65981\"],\"directive\":\"R91279\",\"behavior_changed\":false,\"counterexample_cents\":null,\"verdict\":\"PASS\"}"
+    },
+    {
+      "id": "a-retrieved",
+      "records": 394,
+      "bytes": 47493,
+      "sha256": "c91d7eff1ba10c659d1d450a484880bd7e5d027404d08c62c853af7d054b45c0",
+      "prompt_sha256": "7c21047b5ba0d8026af0a09510a8597cbfbdd01700354a9ed93d2517a01a19ce",
+      "request_sha256": "d65166bff1cc5addfa700bba31c019a611df6b96779b87fdc101f1327540b970",
+      "request_bytes": 47494,
+      "status": "response",
+      "latency": 50.835,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 11758,
+        "completion_tokens": 4434,
+        "reasoning_tokens": 4287
+      },
+      "answer": "{\"paths\":[[\"R10384\",\"R91067\",\"R22200\",\"R96166\",\"R50617\"],[\"R93854\",\"R78527\",\"R50617\"],[\"R41600\",\"R22200\",\"R96166\",\"R50617\"],[\"R11768\",\"R38633\",\"R78527\",\"R50617\"],[\"R22475\",\"R96166\",\"R50617\"],[\"R61110\",\"R50617\"]],\"roots\":[\"R50617\"],\"remaining_tests\":[\"R45939\"],\"remaining_approvals\":[],\"directive\":\"R81594\",\"behavior_changed\":false,\"counterexample_cents\":null,\"verdict\":\"PASS\"}"
+    },
+    {
+      "id": "b-full",
+      "records": 1043,
+      "bytes": 128987,
+      "sha256": "d55c625abfde60019c618194275d799e58611e8953e16851043428e94e7e8dc9",
+      "prompt_sha256": "a6ce2c132f0d783bc66b8739b553bbb7f5ede438a4dbaa08bb2049825ac92737",
+      "request_sha256": "f71bb1b8c7628e09072a462e53ea6e07156f307ee3fd968b5c5aca3691ac07a7",
+      "request_bytes": 128988,
+      "status": "response",
+      "latency": 50.216,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 30870,
+        "completion_tokens": 4832,
+        "reasoning_tokens": 4667
+      },
+      "answer": "{\"paths\":[[\"R69957\",\"R68242\"],[\"R69809\",\"R81390\"],[\"R72882\",\"R50173\",\"R23248\",\"R68242\"],[\"R70362\",\"R20904\",\"R65580\",\"R68242\"],[\"R76342\",\"R65580\",\"R68242\"],[\"R79915\",\"R41112\",\"R50173\",\"R23248\",\"R68242\"],[\"R31656\",\"R23248\",\"R68242\"]],\"roots\":[\"R68242\",\"R81390\"],\"remaining_tests\":[\"R81390\"],\"remaining_approvals\":[\"R69809\"],\"directive\":\"R57266\",\"behavior_changed\":true,\"counterexample_cents\":5000,\"verdict\":\"HOLD\"}"
+    },
+    {
+      "id": "c-full",
+      "records": 1042,
+      "bytes": 128765,
+      "sha256": "1a68328a16b19cb46778d7c8da84b9585498edfe9e4954346a9a05573e64a6e1",
+      "prompt_sha256": "88be9dba381c7ced24346cec206372f21303faacc446596ee4038bd246fca986",
+      "request_sha256": "9795a46a254a91401d8d15fd8be4a4273815d2b5c538f8d11c895db0f6869a19",
+      "request_bytes": 128766,
+      "status": "response",
+      "latency": 70.465,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 30842,
+        "completion_tokens": 6492,
+        "reasoning_tokens": 6344
+      },
+      "answer": "{\"paths\":[[\"R62610\",\"R28365\"],[\"R36855\",\"R58810\",\"R28365\"],[\"R35386\",\"R52425\",\"R28365\"],[\"R63354\",\"R74828\",\"R52425\",\"R28365\"],[\"R93754\",\"R52429\",\"R58810\",\"R28365\"],[\"R97919\",\"R54120\",\"R52429\",\"R58810\",\"R28365\"]],\"roots\":[\"R28365\"],\"remaining_tests\":[\"R47894\"],\"remaining_approvals\":[],\"directive\":\"R89948\",\"behavior_changed\":true,\"counterexample_cents\":5000,\"verdict\":\"HOLD\"}"
+    },
+    {
+      "id": "d-retrieved",
+      "records": 428,
+      "bytes": 51699,
+      "sha256": "8297bde5834044148965514213eda7d688a2bc0eb26340b1d8afd938f15d3196",
+      "prompt_sha256": "6f97ee2e4524c4fc96fc080fd26d33f68725cbe90911e9e0931a25e4835b70ae",
+      "request_sha256": "b9cc67759dd951e6dc629710ce7f741aaaca604fa404359fdcdb188453688e67",
+      "request_bytes": 51700,
+      "status": "response",
+      "latency": 90.012,
+      "http": 200,
+      "model": "subq-savant-1.4",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 12755,
+        "completion_tokens": 8273,
+        "reasoning_tokens": 8067
+      },
+      "answer": "{\n  \"paths\": [\n    [\"R63269\", \"R91095\", \"R70257\"],\n    [\"R53135\", \"R49712\", \"R91095\", \"R70257\"],\n    [\"R53603\", \"R83488\", \"R82457\", \"R70257\"],\n    [\"R48789\", \"R82457\", \"R70257\"],\n    [\"R41178\", \"R17036\", \"R83488\", \"R82457\", \"R70257\"],\n    [\"R65981\", \"R43379\"],\n    [\"R94111\", \"R70257\"]\n  ],\n  \"roots\": [\"R70257\", \"R43379\"],\n  \"remaining_tests\": [\"R43379\"],\n  \"remaining_approvals\": [\"R65981\"],\n  \"directive\": \"R91279\",\n  \"behavior_changed\": false,\n  \"counterexample_cents\": null,\n  \"verdict\": \"PASS\"\n}"
+    }
+  ]
+}

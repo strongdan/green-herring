@@ -1,0 +1,70 @@
+<testsuites name="Nightshift" tests="54" failures="0">
+  <testsuite name="original" tests="27" failures="0">
+    <properties>
+      <property name="prompt_sha256" value="dac85341f1e6d8f7e7685b0ab2498dacd319e9de7829a29393822174f9a8c981" />
+      <property name="release_sha256" value="280d2cbdd427a20bb3bc8cbdcbf5282fb5864d297ba2d526e9ba3cea9bded18e" />
+      <property name="receipt_sha256" value="4e31feb3603f98e1b1fbea1bd640569640c3fab7608efe8e9fb1dc276bf704dc" />
+    </properties>
+    <testcase classname="original.missing" name="evidence chain matches" />
+    <testcase classname="original.missing" name="probe reproduces defect" />
+    <testcase classname="original.missing" name="selected patch repairs defect" />
+    <testcase classname="original.missing" name="Cached suppression" />
+    <testcase classname="original.missing" name="Observed zero" />
+    <testcase classname="original.missing" name="Uncached suppression" />
+    <testcase classname="original.missing" name="Positive count" />
+    <testcase classname="original.missing" name="Uncached zero" />
+    <testcase classname="original.missing" name="regression sweep" />
+    <testcase classname="original.midnight" name="evidence chain matches" />
+    <testcase classname="original.midnight" name="probe reproduces defect" />
+    <testcase classname="original.midnight" name="selected patch repairs defect" />
+    <testcase classname="original.midnight" name="03:59 local" />
+    <testcase classname="original.midnight" name="04:00 local" />
+    <testcase classname="original.midnight" name="East of UTC" />
+    <testcase classname="original.midnight" name="Leap day" />
+    <testcase classname="original.midnight" name="West of UTC" />
+    <testcase classname="original.midnight" name="regression sweep" />
+    <testcase classname="original.reroute" name="evidence chain matches" />
+    <testcase classname="original.reroute" name="probe reproduces defect" />
+    <testcase classname="original.reroute" name="selected patch repairs defect" />
+    <testcase classname="original.reroute" name="Duplicate arrival" />
+    <testcase classname="original.reroute" name="Late correction" />
+    <testcase classname="original.reroute" name="Shared route" />
+    <testcase classname="original.reroute" name="Same route revision" />
+    <testcase classname="original.reroute" name="Distinct routes" />
+    <testcase classname="original.reroute" name="regression sweep" />
+  </testsuite>
+  <testsuite name="switched" tests="27" failures="0">
+    <properties>
+      <property name="prompt_sha256" value="5eaaf4365ce3c6025d04b6d3db540c47b97d1e53984c9db7e46a9e588c4569a8" />
+      <property name="release_sha256" value="280d2cbdd427a20bb3bc8cbdcbf5282fb5864d297ba2d526e9ba3cea9bded18e" />
+      <property name="receipt_sha256" value="732df1ad929e7e66d0e722092c5a2f108f0a4f8277f8499057476e17b3230557" />
+    </properties>
+    <testcase classname="switched.missing" name="evidence chain matches" />
+    <testcase classname="switched.missing" name="probe reproduces defect" />
+    <testcase classname="switched.missing" name="selected patch repairs defect" />
+    <testcase classname="switched.missing" name="Cached suppression" />
+    <testcase classname="switched.missing" name="Observed zero" />
+    <testcase classname="switched.missing" name="Uncached suppression" />
+    <testcase classname="switched.missing" name="Positive count" />
+    <testcase classname="switched.missing" name="Uncached zero" />
+    <testcase classname="switched.missing" name="regression sweep" />
+    <testcase classname="switched.midnight" name="evidence chain matches" />
+    <testcase classname="switched.midnight" name="probe reproduces defect" />
+    <testcase classname="switched.midnight" name="selected patch repairs defect" />
+    <testcase classname="switched.midnight" name="03:59 at UTC−8" />
+    <testcase classname="switched.midnight" name="04:00 at UTC−8" />
+    <testcase classname="switched.midnight" name="East of UTC" />
+    <testcase classname="switched.midnight" name="Leap day" />
+    <testcase classname="switched.midnight" name="Summer cutoff" />
+    <testcase classname="switched.midnight" name="regression sweep" />
+    <testcase classname="switched.reroute" name="evidence chain matches" />
+    <testcase classname="switched.reroute" name="probe reproduces defect" />
+    <testcase classname="switched.reroute" name="selected patch repairs defect" />
+    <testcase classname="switched.reroute" name="Duplicate arrival" />
+    <testcase classname="switched.reroute" name="Late lower revision" />
+    <testcase classname="switched.reroute" name="Shared route" />
+    <testcase classname="switched.reroute" name="Newer arrival" />
+    <testcase classname="switched.reroute" name="Interleaved trips" />
+    <testcase classname="switched.reroute" name="regression sweep" />
+  </testsuite>
+</testsuites>

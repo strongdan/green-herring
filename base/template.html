@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Green Herring · Transit QA replay</title>
+<style>
+:root{--ink:#191f1d;--grey:#515953;--line:#cbcfc5;--paper:#f6f5ed;--orange:#ff612e;--green:#076747;--red:#ae320e;--mint:#8cf2b4;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
+main,header,footer{width:min(1320px,92%);margin:auto}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{display:flex;align-items:center;gap:11px;border:0;background:none;text-align:left}
+button:focus-visible,summary:focus-visible{outline:3px solid #245abb;outline-offset:3px}
+button:hover,summary:hover{background:#e9e8dc}
+h1,h2,p,ol,ul{margin:0;padding:0}
+svg{display:block;flex:none}
+header,.brand,.stats,.eyebrow,.metadata,.split,.step,.status,.badge,#controls li,footer{display:flex;align-items:center}
+header,.split,footer{justify-content:space-between}
+header{height:78px;border-bottom:1px solid var(--ink)}
+.brand{font-size:28px;font-weight:750;letter-spacing:-1.45px;gap:9px}
+.eyebrow,.metadata,.tiny,.station b,.step,.tag,footer{font:600 11px/1.35 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.eyebrow{gap:8px;color:var(--grey)}
+.eyebrow::before{content:"";width:8px;height:8px;background:var(--orange);border-radius:100%}
+.stats{gap:26px}
+.metadata{gap:8px;letter-spacing:.4px}
+.metadata strong{font-size:14px;letter-spacing:-.5px}
+.intro{padding:24px 0 20px;gap:24px;flex-wrap:wrap}
+h1{font-size:clamp(31px,3vw,43px);letter-spacing:-1.8px;line-height:1.15}
+.intro p{color:var(--grey);margin-top:6px}
+nav{display:flex;gap:3px;padding:4px;border:1px solid var(--line);border-radius:12px}
+nav button{font-size:14px;font-weight:650;min-height:43px;border-radius:8px;padding:8px 15px;gap:8px}
+nav button[aria-pressed=true]{background:var(--ink);color:white}
+nav button[aria-pressed=true] svg{color:#ff825b}
+.board{background:var(--ink);color:#fffef6;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:3fr 1fr;align-items:stretch}
+.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;padding:22px 12px 22px 30px;overflow:hidden}
+.station{position:relative;display:grid;gap:9px;grid-template-rows:15px 15px auto}
+.station b{color:#c7cdc8;font-weight:500}
+.station i{width:15px;height:15px;border-radius:50%;background:var(--ink);border:4px solid currentColor;position:relative;z-index:1}
+.station:first-child{color:#ff825a}
+.station:not(:last-child)::before{content:"";position:absolute;height:3px;width:100%;left:7px;top:30px;background:currentColor}
+.station:first-child::after{content:"";position:absolute;top:26px;right:14%;width:8px;height:8px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.station:nth-child(2){color:var(--mint)}
+.station:nth-child(2)::before{height:0;border-top:3px dashed currentColor;background:transparent}
+.station output{font-size:clamp(22px,2.5vw,35px);font-weight:650;line-height:1.1;letter-spacing:-1.2px;overflow-wrap:anywhere;padding-right:12px;align-self:center}
+.station output.long{font-size:18px;letter-spacing:-.25px}
+.issue .station:nth-child(2){color:#ff825a}
+.verdict{margin:22px 0;padding:0 22px;border-left:1px solid #525853;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.status{gap:9px;color:var(--mint);font-size:clamp(18px,1.7vw,25px);line-height:1.15;letter-spacing:-.7px;font-weight:650}
+.issue .status{color:#ff9876}
+#reason{color:#d8ded8;font-size:14px}
+.grid{display:grid;grid-template-columns:1.28fr 1.07fr .92fr;margin:29px 0 22px}
+.grid>section{padding:0 clamp(18px,2vw,31px);min-width:0}
+.grid>section:first-child{padding-left:0}
+.grid>section:last-child{padding-right:0}
+.grid>section+section{border-left:1px solid var(--line)}
+.step{gap:8px;color:var(--grey);margin-bottom:10px}
+.step span{background:var(--ink);color:white;padding:3px 7px;border-radius:5px}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.7px}
+#evidence{list-style:none;margin-top:19px}
+#evidence li{position:relative;padding:0 0 16px 27px}
+#evidence li:last-child{padding-bottom:0}
+#evidence li::before{content:"";position:absolute;width:9px;height:9px;top:3px;left:1px;border:3px solid var(--orange);border-radius:50%;background:var(--paper)}
+#evidence li:not(:last-child)::after{content:"";position:absolute;width:3px;top:17px;left:7px;bottom:-4px;background:var(--orange)}
+#evidence strong{font-size:14px}
+#evidence b{font:600 12px var(--mono);color:var(--red);margin-right:9px}
+#evidence p{color:#3e4641;font-size:14px;line-height:1.43;margin-top:4px;overflow-wrap:anywhere}
+.badge{font-size:13px;gap:5px;font-weight:600}
+.ok{color:var(--green)}.fail{color:var(--red)}
+#choices{display:grid;gap:8px;margin:18px 0 15px}
+#choices button{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font-weight:550;font-size:14px;line-height:1.3;min-height:56px}
+#choices button[aria-pressed=true]{border:2px solid var(--ink);padding:10px;background:#fffef9}
+.letter{display:grid;place-items:center;border-radius:50%;border:1px solid #aeb4aa;min-width:28px;height:28px;font:600 14px var(--mono)}
+[aria-pressed=true] .letter{background:var(--ink);color:white;border-color:var(--ink)}
+.tag{display:block;color:var(--green);font-size:10px;margin-bottom:2px}
+#choices svg{margin-left:auto}
+#why{font-size:14px;line-height:1.42;color:#434b45;overflow-wrap:anywhere}
+#why code{font:13px var(--mono);background:#e4e7df;padding:1px 3px;border-radius:3px}
+#why::before{content:attr(data-label);font-weight:650;display:block;color:var(--ink);margin-bottom:4px}
+#count{font:600 16px var(--mono)}
+#controls{list-style:none;margin:10px 0 18px}
+#controls li{border-bottom:1px solid var(--line);gap:8px;padding:10px 0;font-size:14px;font-weight:500}
+#controls li span{margin-left:auto;font:600 11px var(--mono);letter-spacing:.7px}
+#probe{display:block;font:13px/1.45 var(--mono);overflow-wrap:anywhere;margin-top:7px;background:#e9ebe2;padding:12px;border-radius:8px}
+details{border-block:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:9px;padding:13px 4px;list-style:none;font-size:14px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font:21px var(--mono)}
+details[open] summary::after{content:"−"}
+#diff{padding:20px;font:14px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);color:white;border-radius:10px;margin:0 0 14px}
+#diff .add{color:var(--mint)}#diff .del{color:#ff9876}
+footer{font-weight:400;color:var(--grey);letter-spacing:.45px;padding:16px 0 24px;gap:20px;flex-wrap:wrap}
+@media(max-width:1140px){.intro{gap:16px}.grid{grid-template-columns:1.2fr 1fr}.grid>section:nth-child(2){padding-right:0}.grid>section:last-child{grid-column:1/-1;border:0;border-top:1px solid var(--line);margin-top:20px;padding:20px 0 0}.board{grid-template-columns:2.5fr 1fr}.rail{padding-left:20px}.verdict{padding:0 16px}}
+@media(max-width:800px){
+ header{height:auto;padding:14px 0;flex-wrap:wrap;gap:12px}.stats{gap:14px;flex-wrap:wrap}.intro{padding:17px 0 13px}
+ .brand{font-size:24px}.board{grid-template-columns:1fr}.verdict{margin:0 18px;padding:12px 0;border:0;border-top:1px solid #525853}
+ nav{width:100%}nav button{flex:1;min-width:0;padding:5px 0;flex-direction:column;gap:4px;justify-content:center;text-align:center;font-size:13px;overflow-wrap:anywhere}
+ .grid{display:flex;flex-direction:column;margin-top:22px}.grid>section{padding:0}.grid>section+section{border:0;border-top:1px solid var(--line);margin-top:20px;padding:20px 0 0}
+ .rail{padding:18px 0 16px 18px}.station output,.station output.long{font-size:clamp(14px,3.3vw,22px);letter-spacing:-.4px}
+ .station b{font-size:10px;letter-spacing:0}.eyebrow{font-size:10px}
+ footer{gap:8px}}
+[hidden]{display:none!important}
+.pair{display:flex;align-items:center;gap:20px;justify-content:space-between;margin-bottom:18px;
+padding:13px 17px;border:1px solid var(--line);border-radius:12px;background:#eeeee4}
+.pair .question{min-width:225px}
+.pair p{font-size:13px;color:var(--grey);margin-top:2px}
+.pair strong{font-size:15px}
+#histories{display:flex;flex:1;gap:8px;max-width:615px}
+#histories button{flex:1;min-height:52px;border:1px solid #b4b8ae;border-radius:8px;padding:8px 13px;line-height:1.3;justify-content:space-between}
+#histories button[aria-pressed=true]{background:#fffef9;border:2px solid #212a28;padding:7px 12px}
+#histories button[aria-pressed=true] .tiny{color:var(--green)}
+#histories button[aria-pressed=true] b{background:var(--ink);color:var(--mint)}
+#histories b{font:600 13px var(--mono);background:#dedfd6;padding:4px 8px;border-radius:6px;white-space:nowrap}
+#histories .tiny{display:block;font-size:10px;color:var(--grey);margin-bottom:3px}
+#histories span{font-weight:600;font-size:14px}
+#histories span span::first-letter{text-transform:uppercase}
+#histories span span{display:block}
+#tryOther{font-size:13px;width:100%;font-weight:600;justify-content:center;padding:8px 12px;border-bottom:1px dashed #afb3a9;margin-top:9px}
+mark{background:#ffe1c9;color:#63301d;font-weight:650;border-radius:3px;padding:1px 2px}
+@media(max-width:1050px){.pair{align-items:stretch;flex-direction:column;gap:10px}.pair .question{min-width:0}#histories{max-width:100%}}
+@media(max-width:575px){.pair{padding:12px}#histories button{align-items:start;flex-direction:column;gap:8px}#histories b{font-size:11px}}
+#drift{padding:9px 13px;margin-top:13px;font-size:13px;font-weight:650;border:1px solid #a8ada2;border-radius:8px}
+#drift[aria-pressed=true]{background:#fff0dd;color:var(--red);border-color:#dc885f}
+#sweep{margin:0 0 15px;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+#sweep code{font:12px/1.45 var(--mono);display:block;margin-top:5px}
+#alert{color:#7b2009;background:#ffe2d2;padding:12px 16px;border-radius:10px;margin:0 0 15px;font-size:14px}
+#alert strong{display:block;margin-bottom:2px}
+li[data-stale] strong{color:var(--red)}
+footer{letter-spacing:.15px}
+#fingerprints{border-top:0}
+#hashes{padding:0 4px 12px;font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+#hashes strong{display:block;color:var(--grey);margin-top:5px}
+@media(max-width:575px){.stats{gap:8px}.metadata{font-size:10px}.split{flex-wrap:wrap;gap:5px}}
+#browse{font-size:13px;color:var(--green);font-weight:650;text-decoration:underline;text-underline-offset:3px;padding:10px 2px 2px;min-height:34px}
+#inspector{width:min(890px,96vw);height:min(770px,93vh);height:min(770px,93dvh);border:0;border-radius:16px;padding:0;color:var(--ink);background:var(--paper)}
+#inspector[open]{display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+#inspector::backdrop{background:rgb(13 26 21 / .65)}
+#inspector .split,#filterbar,#navigator{padding:14px 23px;gap:10px}
+#inspector .split{background:var(--ink);color:var(--paper);flex-wrap:nowrap}
+#inspector .tiny{display:block;color:var(--mint);margin-bottom:3px}
+#inspector button{font-weight:650;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;justify-content:center}
+#inspector #dismiss{border-color:#878e87;color:var(--paper)}
+#inspector #dismiss:hover{background:#3e4643}
+#inspector button[aria-pressed=true]{background:var(--ink);color:white}
+#inspector button:disabled{opacity:.5;cursor:default}
+#inspector button:focus-visible{outline-color:#1973bb}
+#inspector #dismiss:focus-visible{outline-color:var(--mint)}
+#filterbar{border-bottom:1px solid var(--line)}
+#inspectModes,#navigator{display:flex;align-items:center;gap:7px}
+#inspectModes{flex-wrap:wrap}
+#search{flex:1;min-width:160px;padding:9px 12px;font:inherit;font-size:16px;border:1px solid #89948b;border-radius:8px;background:#fffef9;color:inherit}
+#archiveHint{font-size:14px;margin-top:10px;color:var(--grey)}
+#recordsList{overflow:auto;padding:0 23px;overscroll-behavior:contain}
+#recordsList article{padding:16px 0;overflow-wrap:anywhere}
+#recordsList article+article{border-top:1px solid var(--line)}
+#recordsList .rowlabel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:650 12px/1.2 var(--mono);letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px;color:#475449}
+#recordsList .rowlabel b{color:var(--ink)}
+#recordsList .flag{color:var(--green);background:#d1efdf;border-radius:4px;padding:4px 6px}
+#recordsList .alt{color:#773511;background:#f8e0c6}
+#recordsList .twice{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#recordsList .twice p{border-left:3px solid var(--line);padding-left:12px}
+#recordsList .twice strong{display:block;margin-bottom:5px}
+#recordsList .twice p:last-child{border-left-color:var(--orange)}
+#recordsList button{margin-top:9px;color:var(--green)}
+#navigator{border-top:1px solid var(--line)}
+#range{flex:1;font:600 13px/1.3 var(--mono)}
+@media(max-width:660px){#inspector .split,#filterbar,#navigator{padding:12px}#inspector h2{font-size:19px}#inspector button{padding:8px;font-size:13px}#recordsList{padding:0 12px}#recordsList .twice{grid-template-columns:1fr;gap:9px}#search{flex-basis:100%}#archiveHint{font-size:13px}#inspector{width:96vw;max-width:96vw}#range{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true">
+    <rect width="40" height="36" rx="11" fill="#076747"/>
+    <path d="M5 11l7 5q11-12 24 2-13 14-24 2l-7 5 1.5-7z" fill="#adffcb"/>
+    <path d="M15.5 18l3.4 3.2 6.9-8.5" stroke="#076747" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="29" cy="17" r="1.65" fill="#07372c"/>
+  </svg>Green Herring</div>
+  <div class="stats"><div class="metadata"><strong id="records"></strong> handoffs</div><div class="metadata" id="usage"><strong id="tokens"></strong> input incl. cache</div><div class="eyebrow" id="origin"></div></div>
+</header>
+<main>
+  <div class="split intro">
+    <div><h1>Transit QA replay</h1><p>The tests passed. Does the fix still match the rule?</p></div>
+    <nav aria-label="Regression cases"></nav>
+  </div>
+  <section id="pair" class="pair" hidden aria-label="Compare two recorded runs">
+    <div class="question"><strong>Same code. Three handoffs changed.</strong><p id="pairHint"></p></div>
+    <div id="histories" role="group" aria-label="Select handoff history"></div>
+  </section>
+  <div id="alert" role="status" hidden></div>
+  <section class="board" aria-label="Replay outcome" aria-live="polite">
+    <div class="rail">
+      <div class="station"><b>Before</b><i></i><output id="before"></output></div>
+      <div class="station"><b id="afterLabel">After</b><i></i><output id="after"></output></div>
+      <div class="station"><b>Expected</b><i></i><output id="expected"></output></div>
+    </div>
+    <div class="verdict"><div class="status"><span id="statusIcon"></span><span id="verdict"></span></div><p id="reason"></p></div>
+  </section>
+  <div class="grid">
+    <section>
+      <div class="step"><span>01</span>Trace</div>
+      <div class="split"><h2>Handoff history</h2><div class="badge" id="verified"></div></div>
+      <ol id="evidence"></ol>
+      <button type="button" id="drift" hidden></button>
+      <button type="button" id="browse" aria-haspopup="dialog">Inspect the full archive →</button>
+    </section>
+    <section>
+      <div class="step"><span>02</span>Compare</div>
+      <h2>Choose a patch</h2>
+      <div id="choices" role="group" aria-label="Candidate patches"></div>
+      <p id="why"></p>
+      <button id="tryOther" type="button" hidden></button>
+    </section>
+    <section>
+      <div class="step"><span>03</span>Verify</div>
+      <div class="split"><h2>Control tests</h2><span id="count"></span></div>
+      <ul id="controls"></ul>
+      <div id="sweep"></div>
+      <div class="tiny">Replay input</div><code id="probe"></code>
+    </section>
+  </div>
+  <details id="changes"><summary><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 5l-5 5 5 5m6-10 5 5-5 5"/></svg><span id="diffTitle"></span></summary><pre id="diff"></pre></details>
+  <details id="fingerprints" hidden><summary>Check the input files · SHA-256</summary><div id="hashes"></div></details>
+</main>
+<dialog id="inspector" aria-labelledby="archiveTitle">
+  <div class="split"><div><span class="tiny" id="recordType"></span><h2 id="archiveTitle">Handoff archive</h2></div><button id="dismiss" type="button" autofocus>Close</button></div>
+  <div id="filterbar"><div id="inspectModes" role="group" aria-label="Archive view">
+    <button type="button" data-mode="trace">Linked</button>
+    <button type="button" data-mode="edits">Changes</button>
+    <button type="button" data-mode="all">All records</button>
+    <input id="search" type="search" placeholder="Search by ID or wording" aria-label="Search this view">
+  </div><p id="archiveHint"></p></div>
+  <div id="recordsList" role="region" tabindex="0" aria-label="Matching archive records"></div>
+  <div id="navigator"><span id="range" role="status"></span><button id="prevPage" type="button">Previous</button><button id="nextPage" type="button">Next</button></div>
+</dialog>
+<footer><span>Synthetic transit data · Recorded replay · No live requests</span><span id="lock"></span><span id="digest"></span></footer>
+<script>
+'use strict';
+const data=__PAYLOAD__;
+const $=id=>document.getElementById(id);
+function node(tag,text,cls){
+  const n=document.createElement(tag);
+  if(text!==undefined)n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+}
+const icons={
+  missing:'M4 4h16v16H4z M4 10h16M4 15h16M11 10v10',
+  midnight:'M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9 M12 7v5l4 2',
+  reroute:'M5 20v-3c0-5 14-5 14-10V4m-4 4 4-4 3 4M5 4v3c0 2 1 3 3 4m8 2q3 2 3 5v2M2 7l3-3 3 3',
+  ok:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M7.5 12l3 3 6-6',
+  fail:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M8.5 8.5l7 7m0-7-7 7',
+  selected:'M4 12l5 5L20 6'
+};
+function icon(type,size=18){
+  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+  for(const [k,v] of Object.entries({width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(k,v);
+  const path=document.createElementNS(ns,'path');path.setAttribute('d',icons[type]);svg.append(path);return svg;
+}
+const runs=data.other?[data,data.other]:[data];
+function passes(c,opt){
+  return c.verified && opt.reproduced && opt.repaired && opt.checks.length===5 &&
+         opt.checks.every(t=>t.passed) && opt.sweep.passed;
+}
+const holds=runs.flatMap(r=>r.cases.filter(c=>!passes(c,c.options[c.patch]))
+    .map(c=>(r.switched?'Switched':'Original')+' · '+c.title));
+let current=0, active=0, selected;
+function showCase(index, version=active, simulate=false, patch=null) {
+  current=index;
+  active=version;
+  const run=runs[version], base=run.cases[index];
+  const c=simulate?{...base,...base.simulation}:base;
+  const isModel=/Savant/i.test(run.origin);
+  $('drift').hidden=!base.simulation;
+  $('drift').textContent=simulate?'Restore recorded handoff':'Simulate stale handoff';
+  $('drift').setAttribute('aria-pressed',String(simulate));
+  $('drift').onclick=()=>showCase(index,version,!simulate,selected);
+  $('lock').textContent=run.lock?'Release SHA-256  '+run.lock.slice(0,12)+'…':'';
+  $('lock').title=run.lock||'';
+  $('alert').hidden=!(simulate || holds.length || run.against);
+  const intro=simulate?'Simulation · Transfer '+c.stale[0]+' changed after review':
+      c.changed?'Hold release · '+c.changed+' records changed since review':
+      holds.length?'Hold release · Check the recorded selections':'Current archive matches the receipt';
+  const detail=simulate?'Only the transfer below is newer. The repair, expected result and tests still use the earlier rule.':
+      c.changed?'The evidence below is the recorded version. Recheck the current history before relying on these results.':
+      holds.join('  /  ');
+  $('alert').replaceChildren(node('strong',intro),detail);
+  $('origin').textContent=run.origin;
+  $('records').textContent=run.records.toLocaleString('en-US');
+  $('tokens').textContent=(run.tokens+run.cached).toLocaleString('en-US');
+  $('usage').title=run.tokens+' input tokens + '+run.cached+' cached reads';
+  $('digest').textContent='Prompt SHA-256  '+run.digest.slice(0,16)+'…';
+  $('digest').title=run.digest;
+  $('fingerprints').hidden=!run.receipt_sha256;
+  $('hashes').replaceChildren();
+  for(const [label,hash] of [[run.switched?'Switched receipt':'Original receipt',run.receipt_sha256],
+                            ['Comparison archive',run.against_sha256]]){
+    if(hash)$('hashes').append(node('strong',label),node('code',hash));
+  }
+  if(runs.length===2){
+    $('pair').hidden=false;
+    const peer=runs[1-version].cases[index];
+    $('pairHint').textContent='Switch histories to see how transfer '+data.edits[index]+' changes the rule.';
+    for(const [v,x] of runs.entries()){
+      let button=$('histories').children[v];
+      const entry=x.cases[index];
+      const description=node('span');
+      description.append(node('small',v?'Switched':'Original','tiny'),node('span',entry.cohort));
+      button.replaceChildren(description,node('b','Pick '+entry.patch));
+      button.setAttribute('aria-pressed',String(v===version));
+    }
+    $('tryOther').hidden=c.patch===peer.patch;
+    $('tryOther').textContent='Test the other run’s patch '+peer.patch+' here →';
+    $('tryOther').onclick=()=>showPatch(c,peer.patch);
+  }
+  document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===c.case));
+  $('verified').className='badge '+(c.verified?'ok':'fail');
+  $('verified').replaceChildren(icon(c.verified?'ok':'fail',16),c.verified?'Verified':'Unverified');
+  $('evidence').replaceChildren();
+  const role={spec:'Adopted rule',migration:'Transfer record',qa:'QA handoff'};
+  for(const item of c.evidence){
+    const li=node('li');
+    const changed=c.stale.includes(item.id);
+    if(changed)li.dataset.stale='true';
+    const line=node('p',item.text);
+    if(item.role==='migration' && c.cohort && item.text.includes(c.cohort)){
+      const parts=item.text.split(c.cohort);
+      line.replaceChildren(parts[0],node('mark',c.cohort),parts[1]);
+    }
+    li.append(node('b',item.id),node('strong',role[item.role]+(changed?(simulate?' · Changed':' · Outdated'):'')),line);
+    $('evidence').append(li);
+  }
+  $('probe').textContent=JSON.stringify(c.probe).replaceAll('":','": ').replaceAll(',',', ');
+  $('why').dataset.label=(isModel?'Savant':'Recorded')+' · Patch '+c.patch;
+  $('why').replaceChildren();
+  for(const [i,part] of c.why.split('`').entries())$('why').append(i%2 ? node('code',part) : part);
+  $('choices').replaceChildren();
+  for(const [key,opt] of Object.entries(c.options)){
+    const b=node('button'),label=node('span');b.dataset.patch=key;
+    if(key===c.patch)label.append(node('span',isModel?'Savant pick':'Recorded pick','tag'));
+    label.append(opt.label);b.append(node('span',key,'letter'),label);
+    b.onclick=()=>showPatch(c,key);
+    $('choices').append(b);
+  }
+  showPatch(c,patch||c.patch);
+}
+function showPatch(c,key){
+  selected=key;
+  const opt=c.options[key];
+  document.querySelectorAll('[data-patch]').forEach(b=>{
+    const picked=b.dataset.patch===key;
+    b.setAttribute('aria-pressed',picked);
+    b.querySelector('svg')?.remove();if(picked)b.append(icon('selected'));
+  });
+  $('afterLabel').textContent='After '+key;
+  for(const field of ['before','after','expected']){
+    $(field).textContent=opt[field];$(field).classList.toggle('long',opt[field].length>14);
+  }
+  const passed=opt.checks.filter(x=>x.passed).length,failed=opt.checks.length-passed;
+  const good=passes(c,opt);
+  document.querySelector('.board').classList.toggle('issue',!good);
+  $('statusIcon').replaceChildren(icon(good?'ok':'fail',26));
+  $('verdict').textContent=good?'Checks passed':'Hold release';
+  $('reason').textContent=c.stale.length?c.stale[0]+' changed after review':c.changed?'The handoff archive changed':!c.verified?'Unverified handoff history':!opt.reproduced?'Bug did not reproduce':!opt.repaired?'Patch missed the expected result':failed?'Probe fixed but '+failed+' control'+(failed===1?'':'s')+' failed':!opt.sweep.passed?'Regression sweep failed':'Bug reproduced and corrected';
+  $('count').textContent=passed+' / '+opt.checks.length;
+  $('count').className=failed?'fail':'ok';
+  $('controls').replaceChildren();
+  for(const item of opt.checks){
+    const li=node('li'),state=item.passed?'ok':'fail',mark=icon(state);
+    mark.setAttribute('class',state);li.append(mark,item.name,node('span',item.passed?'PASS':'FAIL',state));$('controls').append(li);
+  }
+  const n=opt.sweep.count.toLocaleString('en-US');
+  $('sweep').className=opt.sweep.passed?'ok':'fail';
+  $('sweep').replaceChildren(opt.sweep.passed?n+' generated inputs passed':'Failed at generated input '+n);
+  if(!opt.sweep.passed)$('sweep').append(node('code',opt.sweep.example));
+  $('diffTitle').textContent='View patch '+key+' diff';
+  $('diff').replaceChildren();
+  for(const line of opt.diff.split('\n'))$('diff').append(node('span',line+'\n',line.startsWith('+')?'add':line.startsWith('-')?'del':''));
+}
+if(runs.length===2){
+  for(let i=0;i<2;i++){
+    const b=node('button');b.dataset.run=String(i);b.onclick=()=>showCase(current,i);
+    $('histories').append(b);
+  }
+}
+for(const [index,c] of data.cases.entries()){
+  const button=node('button');button.dataset.case=c.case;
+  button.append(icon(c.case),c.title);button.onclick=()=>showCase(index);document.querySelector('nav').append(button);
+}
+// The searchable history is the synthetic input used for the recorded prompt.
+// Never display rows from an external --against file or a simulated edit here.
+const modeButtons=Array.from(document.querySelectorAll('[data-mode]'));
+const modes=Object.fromEntries(modeButtons.map(b=>[b.dataset.mode,b]));
+const pageSize=16;
+let mode='trace', page=0;
+function rowsAt(version){
+  return version===0?data.archive:data.archive.map(r=>runs[1].replacements[r.id]||r);
+}
+function searchRows(){
+  const run=runs[active], c=run.cases[current];
+  const counted=new Set(c.evidence.map(row=>row.id));
+  const query=$('search').value.trim().toLowerCase();
+  const matches=rowsAt(mode==='edits'?0:active).filter(row=>{
+    if(mode==='trace'&&!c.linked.includes(row.id))return false;
+    if(mode==='edits'&&!data.edits.includes(row.id))return false;
+    const newer=mode==='edits'?runs[1].replacements[row.id].text:'';
+    return [row.id,row.text,row.role,newer].join(' ').toLowerCase().includes(query);
+  });
+  const start=page*pageSize, stop=Math.min(matches.length,start+pageSize);
+  $('range').textContent=matches.length?(start+1)+'–'+stop+' of '+matches.length.toLocaleString('en-US'):'No matches';
+  $('prevPage').disabled=page===0;
+  $('nextPage').disabled=stop>=matches.length;
+  const list=$('recordsList');
+  list.replaceChildren();
+  if(!matches.length) list.append(node('article','Try another term or switch to All records.'));
+  for(const row of matches.slice(start,stop)){
+    const art=node('article'), top=node('div',undefined,'rowlabel');
+    top.append(node('b',row.id),node('span',({spec:'Adopted rule',migration:'Transfer',qa:'QA handoff'})[row.role]));
+    art.append(top);
+    if(mode==='edits'){
+      const idx=data.edits.indexOf(row.id);
+      const pair=node('div',undefined,'twice');
+      top.append(node('span',data.cases[idx].title,'flag'));
+      for(const i of [0,1]){
+        const item=runs[i].cases[idx], text=i?runs[i].replacements[row.id].text:row.text;
+        const pos=text.indexOf(item.cohort), para=node('p');
+        para.append(node('strong',(i?'Switched':'Original')+' · Patch '+item.patch),
+            text.slice(0,pos),node('mark',item.cohort),text.slice(pos+item.cohort.length));
+        pair.append(para);
+      }
+      const go=node('button','Review '+data.cases[idx].title.toLowerCase()+' →');
+      go.type='button';go.onclick=()=>{$('inspector').close();showCase(idx,active);$('browse').focus()};
+      art.append(pair,go);
+    }else{
+      if(counted.has(row.id))top.append(node('span','Cited in this case','flag'));
+      else if(c.linked.includes(row.id))top.append(node('span','Linked, uncited','flag alt'));
+      art.append(node('p',row.text));
+    }
+    list.append(art);
+  }
+  list.scrollTop=0;
+}
+function viewArchive(next){
+  mode=next;page=0;$('search').value='';
+  const c=runs[active].cases[current];
+  const version=runs[active].switched?'Switched':'Original';
+  $('recordType').textContent=mode==='edits'?'Recorded histories':version+' recording · '+c.title;
+  $('archiveTitle').textContent=mode==='edits'?'What changed between runs?':'Handoff archive';
+  modes.edits.hidden=runs.length===1;
+  modes.trace.textContent='Linked ('+c.linked.length+')';
+  if(data.edits)modes.edits.textContent='Changes ('+data.edits.length+')';
+  for(const b of modeButtons)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  $('archiveHint').textContent=mode==='trace'?
+    'Follow the QA alias and transfer ID to the original rules. The tags show which records the planner cited.':
+    mode==='edits'?'All changed transfers appear below. Each pair shows the repair selected for that history.':
+    'Search the recorded synthetic input. Simulated edits and external comparison files stay outside this view.';
+  searchRows();
+}
+$('browse').onclick=()=>{viewArchive('trace');$('inspector').showModal()};
+$('dismiss').onclick=()=>$('inspector').close();
+for(const b of modeButtons)b.onclick=()=>viewArchive(b.dataset.mode);
+$('search').oninput=()=>{page=0;searchRows()};
+$('prevPage').onclick=()=>{page--;searchRows()};
+$('nextPage').onclick=()=>{page++;searchRows()};
+showCase(0);
+</script>
+</body>
+</html>
