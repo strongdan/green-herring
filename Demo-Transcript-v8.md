@@ -2,15 +2,15 @@
 
 Captioned offline walkthrough. No new model requests.
 
-- Green Herring: Can your code pass every test and still break the rules? Try four fictional examples and see a recorded Savant review.
-- The tests pass, but there's a bug: All six existing tests pass. A suspended user can still access records through three other paths.
-- Fixing just the web session is not enough: The session check now works, but issued API tokens and queued exports still allow access.
-- Check every way to access the records: Rechecking permission at each step passes all 56 cases in this example.
+- Green Herring: passing tests can miss bugs: The original tests pass, but a suspended user can still access records. Green Herring checks the code against the requirements.
+- How Savant helped: Savant reviewed 1,536 simulated software project records (77,128 tokens) in one request to find the requirements and suggest fixes and tests.
+- The code changes pass under the original rule: The recorded patch passes all 12 supplied tests and 58 additional tests.
+- Same code, new requirement: The previous test result no longer applies. The same code now passes only 11 of 12 supplied tests.
+- All six existing tests pass: A suspended user can still access records three ways: an existing login session, an API credential or a queued data export.
+- Fixing just the web session is not enough: The session check now works, but an issued API credential and a queued data export still allow access.
+- Check every way to access the records: Checking permission at each step passes all 56 cases in this example.
 - Six approvals, one test: All six fictional reviewers relied on the same incomplete test run.
-- What happens if that test is withdrawn?: None of those six approvals has its supporting test. Lee's separate failed API test still stands.
-- How Savant helped: Savant read 1,536 fictional transit handoffs in one request, found the rules behind three decisions and suggested tests.
-- The patch passes under the original rule: The recorded two-file patch passes all 12 supplied checks and all 58 additional checks.
-- Same code, new requirement: The previous test result no longer applies. The same commit fails one check under the changed rule.
-- Run it on your own machine: The Python and Git replay builds a temporary repository and repeats the checks without calling a model.
-- A suggested fix still needs testing: The alternative passes Savant's example but fails another test. A real count of zero disappears.
-- Full history vs. linked records: In a separate checkout experiment, both approaches got three of four cases completely right. Neither won this small trial.
+- Remove the test as supporting evidence: None of those six approvals can rely on the test anymore. A separate API test still shows a failure.
+- A suggested fix still needs testing: The alternative passes Savant's example but fails another test. The code mistakenly treats zero passengers as a missing count.
+- Run it on your own machine: The Python and Git commands recreate the code changes and repeat the tests locally without calling an AI model.
+- Full project history vs. selected records: In a separate online shopping checkout experiment, both methods got three of four cases completely right. Neither won the small trial.

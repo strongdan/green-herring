@@ -62,25 +62,25 @@ def render(result):
       <div id="git-state" role="status" aria-live="polite" aria-atomic="true">
         <div id="git-original-panel" class="git-result good">
           <h4>PASS: original test result accepted</h4>
-          <div class="git-counts"><div><b>{r["visible_checks"]}/{r["visible_checks"]}</b><span>Supplied checks</span></div><div><b>{r["independent_checks"]}/{r["independent_checks"]}</b><span>Withheld checks</span></div></div>
-          <p>The rule requires a blank for a suppressed rider count. The patch returns a blank, as required.</p>
-          <p class="git-id">Passing receipt: <code>{receipt}</code></p>
+          <div class="git-counts"><div><b>{r["visible_checks"]}/{r["visible_checks"]}</b><span>Original tests</span></div><div><b>{r["independent_checks"]}/{r["independent_checks"]}</b><span>Additional tests</span></div></div>
+          <p>The rule says to leave the passenger count blank when the count is intentionally withheld. The patch does that.</p>
+          <p class="git-id">Record of passing tests: <code>{receipt}</code></p>
         </div>
         <div id="git-changed-panel" class="git-result bad" hidden>
           <h4>HOLD: old test result rejected</h4>
-          <p>The requirement now says to return −1 when a suppressed count is read from cache. The old test result belongs to an earlier version of the requirement, so it cannot be reused.</p>
-          <div class="git-counts"><div><b>{p["passed"]}/{p["total"]}</b><span>Fresh supplied checks</span></div><div><b>1</b><span>Failing check</span></div></div>
+          <p>The new rule says to return −1 for a withheld passenger count when it comes from previously saved data (a cache). The old test result belongs to an earlier version of the requirement, so it cannot be reused.</p>
+          <div class="git-counts"><div><b>{p["passed"]}/{p["total"]}</b><span>Original tests, rerun</span></div><div><b>1</b><span>Failing check</span></div></div>
           <p><b>Failing input:</b> <code>cache_count(None, True)</code> returns blank. The changed rule requires −1.</p>
           <p class="git-id">New requirement hash: <code>{changed}</code></p>
-          <p>There is no passing test receipt for this commit under the new rule.</p>
+          <p>The same code has no passing test result under the new rule.</p>
         </div>
       </div>
-      <p class="git-followup"><b>Separate local follow-up:</b> commit <code>{follow[:12]}</code> passed {fix["visible_checks"]}/{fix["visible_checks"]} updated checks and {fix["independent_checks"]}/{fix["independent_checks"]} withheld checks. It fails the original rule. This follow-up was hand-written, not a new Savant result.</p>
-      <details><summary>Reproduce the Git review and inspect the receipt</summary>
+      <p class="git-followup"><b>Separate local follow-up:</b> commit <code>{follow[:12]}</code> passed {fix["visible_checks"]}/{fix["visible_checks"]} updated checks and {fix["independent_checks"]}/{fix["independent_checks"]} additional tests. It fails the original rule. This follow-up was hand-written, not a new Savant result.</p>
+      <details><summary>Recreate the code changes and run the tests</summary>
       <p>Use Python 3.12 and Git from the extracted source folder. The command rebuilds the patch, verifies the original test result and runs the checks again against the changed rule. It makes no model requests.</p>
       <pre>python3 -B base/examples/replay_patch.py --json</pre>
       <p>Exit 0 means the offline replay reproduced the expected PASS and HOLD states. The changed-rule verdict is HOLD.</p>
-      <p>A test receipt records which commit, requirement hash and verifier were used. It does not prove who reviewed the code or give permission to merge it.</p></details>
+      <p>The test record identifies the exact code version, the requirement and the program that checked it. It does not prove who reviewed the code or give permission to merge it.</p></details>
     </section>'''
 
 if __name__=="__main__":

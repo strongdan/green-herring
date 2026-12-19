@@ -19,7 +19,7 @@ notes = {r["id"]: r["text"] for r in archive["records"]}
 e = html.escape
 sections = []
 for key, title, alternative, reason in [
-    ("missing", "Suppressed rider count", "A", "A real zero disappears. The export must distinguish zero riders from a withheld count."),
+    ("missing", "Hidden passenger count (suppressed count)", "A", "The code mistakes a real count of zero for missing data. It must distinguish zero passengers from a withheld count."),
     ("midnight", "Local service day", "B", "A fixed time zone happens to work here. The service day must use the local offset for each trip."),
     ("reroute", "Route correction", "B", "A late message can undo a correction. The highest revision wins even if it arrives first."),
 ]:
@@ -66,7 +66,7 @@ git_result = git_replay.reproduce()
 (root/"git-replay.json").write_text(git_replay.encode(git_result))
 page = page.replace("<!--GIT-REPLAY-->",git_replay.render(git_result))
 live = comparison.report()["live_checkout"]
-page = page.replace("<!--TRIAL-->", trial_report.html_section(live).replace("Checkout comparison · December 18","Recorded checkout trial, December 18").replace("Did Savant need the whole history?","Full history vs. linked records").replace("right; linked retrieval alone","right. Linked retrieval alone").replace("seconds altogether; the linked-record","seconds altogether. The linked-record").replace('id="trial" aria-labelledby','id="trial" tabindex="-1" aria-labelledby')).replace("<!--TRIAL-FOOTER-->","Recorded checkout comparison" if trial_report.ledger()["attempts"] else "No live checkout results")
+page = page.replace("<!--TRIAL-->", trial_report.html_section(live).replace("Checkout comparison · December 18","Recorded checkout trial, December 18").replace("Did Savant need the whole history?","Full project history vs. selected records").replace("right; linked retrieval alone","right. Linked retrieval alone").replace("seconds altogether; the linked-record","seconds altogether. The linked-record").replace('id="trial" aria-labelledby','id="trial" tabindex="-1" aria-labelledby')).replace("<!--TRIAL-FOOTER-->","Recorded checkout comparison" if trial_report.ledger()["attempts"] else "No live checkout results")
 links = '<nav aria-label="Recorded files"><a href="base/workflow.html">Full workflow</a><a href="base/workflow-capture.json">Model responses</a><a href="base/replay.html">Repair walkthrough</a></nav>'
 for filename,extra in [("index.html",links),("Unanimous.html","")]:
     (root/filename).write_text(page.replace("<!--LINKS-->",extra))

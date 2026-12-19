@@ -172,14 +172,14 @@ nav a.replay-entry:hover{background:#075238}
 <section id="approvals" tabindex="-1" aria-labelledby="approval-title"><span class="tag">Unanimous: Review evidence</span><h2 id="approval-title">Approval evidence</h2>
 <p>Six reviewers approved the code based on AC-T01. It tested login, normal access and invalid credentials, but missed credentials already issued to suspended users. Withdraw that test or add Lee’s separate API test, which failed. Neither action changes the code results.</p>
 <div class="grid panel" aria-label="Approval evidence">
-<div><h3>Reviewers</h3><div id="people" role="group" aria-label="Choose a reviewer to trace their evidence"></div><label><input id="control" type="checkbox">Add Lee’s independent hold</label></div>
-<div><h3>Evidence path</h3><ol id="chain" aria-live="polite"></ol></div>
-<div id="sources"><span class="tag">Supported approvals</span><div role="status"><p id="count"></p><p id="sourcecount"></p><p id="explain"></p></div><button type="button" id="withdraw" class="primary">Withdraw shared test</button><p id="remaining"></p></div>
+<div><h3>Reviewers</h3><div id="people" role="group" aria-label="Choose a reviewer to see the test they relied on"></div><label><input id="control" type="checkbox">Add Lee’s decision to block release</label></div>
+<div><h3>Tests behind the approval</h3><ol id="chain" aria-live="polite"></ol></div>
+<div id="sources"><span class="tag">Approvals with supporting tests</span><div role="status"><p id="count"></p><p id="sourcecount"></p><p id="explain"></p></div><button type="button" id="withdraw" class="primary">Withdraw shared test</button><p id="remaining"></p></div>
 </div></section>
 <section id="recording" tabindex="-1" aria-labelledby="recordTitle">
-<span class="tag">Recorded Savant test (fictional transit data)</span>
+<span class="tag">Recorded Savant experiment (simulated software project)</span>
 <h2 id="recordTitle">Savant review replay</h2>
-<p>SubQ Savant 1.4 read 1,536 fictional transit handoffs in one request. It found the rules behind three decisions and suggested a test for each. Snap reviewed 12 linked records.</p>
+<p>SubQ Savant 1.4 reviewed 1,536 simulated software project records in one request, including requirements, decisions and testing notes for fictional transit software. It worked out which rules applied and suggested fixes and tests. A second model, Snap, reviewed 12 related records.</p>
 <p class="tag"><!--USAGE--></p>
 <!--GIT-REPLAY-->
 <h3 class="decisions-heading">Savant’s three decisions</h3>
