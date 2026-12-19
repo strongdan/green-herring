@@ -37,7 +37,7 @@ class GitReplay(unittest.TestCase):
         page=replay.render(self.actual)
         for text in (self.actual["repaired"],self.actual["receipt_id"],
                      self.actual["policy_recheck"]["requirements_sha256"],
-                     "12/12","58/58","11/12","HOLD: old receipt rejected",
+                     "12/12","58/58","11/12","HOLD: old test result rejected",
                      "cache_count(None, True)","hand-written"):
             self.assertIn(text,page)
 

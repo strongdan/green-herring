@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Green Herring · Requirements-aware code quality</title>
+<title>Green Herring · Code and requirement checks</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#202b27;--muted:#52635c;--green:#076747;--line:#d6ddd8;--paper:#f4f6f4;--white:#fff;--tint:#edf5ef;--red:#8c3424;--warm:#fff0e9;font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -133,9 +133,9 @@ nav a.replay-entry:hover{background:#075238}
     <path d="M5 11l7 5q11-12 24 2-13 14-24 2l-7 5 1.5-7z" fill="#adffcb"/>
     <path d="M15.5 18l3.4 3.2 6.9-8.5" stroke="#076747" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="29" cy="17" r="1.65" fill="#07372c"/>
-  </svg><span>Green Herring</span></strong><small>Requirements-aware code quality<br>Offline prototype</small></header>
-<main><section class="intro"><h1>Requirement checks</h1>
-<p>Green Herring checks code against written requirements. Try four examples with fictional data, right in your browser. You can also see the results of earlier Savant tests.</p>
+  </svg><span>Green Herring</span></strong><small>Code and requirement checks<br>Offline prototype</small></header>
+<main><section class="intro"><h1>Does the code follow the rules?</h1>
+<p>Tests can pass even when code does the wrong thing. Try four examples with fictional data, right in your browser. Then see how Savant helped find rules and suggest fixes.</p>
 <nav aria-label="Jump to"><a class="replay-entry" href="#recording">Replay Savant review</a><a href="#check">Checks</a><a href="#approvals">Review evidence</a><a href="#trial">Model comparison</a></nav>
 </section>
 <div class="case-nav" role="group" aria-label="Choose a code check">
@@ -161,7 +161,7 @@ nav a.replay-entry:hover{background:#075238}
 
 <table id="result-table" aria-label="Selected test cases"><thead><tr><th scope="col">Test case</th><th scope="col">Code</th><th scope="col">Rule</th><th scope="col">Result</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="test-summary"></p><p id="scope-note"></p>
-<details><summary>Inspect the code and counterexample</summary><p>Python implementation. The browser runs the same checks in JavaScript on the example inputs.</p><pre id="code-text"></pre><h3 id="input-label"></h3><pre id="counterexample-input"></pre></details>
+<details><summary>Inspect the code and failing input</summary><p>Python implementation. The browser runs the same checks in JavaScript on the example inputs.</p><pre id="code-text"></pre><h3 id="input-label"></h3><pre id="counterexample-input"></pre></details>
 <details><summary>Repeat this check in Python</summary><p>Run this in the extracted source folder. No model call is needed.</p><pre id="command"></pre><p id="expected-exit"></p></details>
 </div>
 <aside id="history-panel" class="panel" aria-labelledby="history-title">
@@ -170,7 +170,7 @@ nav a.replay-entry:hover{background:#075238}
 <ol id="history"></ol><p>The reworded rule keeps the same behavior. The historical rule changes it.</p>
 </aside></div></section>
 <section id="approvals" tabindex="-1" aria-labelledby="approval-title"><span class="tag">Unanimous: Review evidence</span><h2 id="approval-title">Approval evidence</h2>
-<p>Six permissions approvals cite AC-T01, which tested login, normal access and invalid credentials but not issued credentials after suspension. Withdraw AC-T01 or add Lee’s independent failed API probe. Neither action changes the code results.</p>
+<p>Six reviewers approved the code based on AC-T01. It tested login, normal access and invalid credentials, but missed credentials already issued to suspended users. Withdraw that test or add Lee’s separate API test, which failed. Neither action changes the code results.</p>
 <div class="grid panel" aria-label="Approval evidence">
 <div><h3>Reviewers</h3><div id="people" role="group" aria-label="Choose a reviewer to trace their evidence"></div><label><input id="control" type="checkbox">Add Lee’s independent hold</label></div>
 <div><h3>Evidence path</h3><ol id="chain" aria-live="polite"></ol></div>
@@ -179,7 +179,7 @@ nav a.replay-entry:hover{background:#075238}
 <section id="recording" tabindex="-1" aria-labelledby="recordTitle">
 <span class="tag">Recorded Savant test (fictional transit data)</span>
 <h2 id="recordTitle">Savant review replay</h2>
-<p>In this recorded experiment, SubQ Savant 1.4 read 1,536 synthetic transit handoffs in one request, cited the rules behind three decisions and proposed a test for each. Snap reviewed 12 linked records.</p>
+<p>SubQ Savant 1.4 read 1,536 fictional transit handoffs in one request. It found the rules behind three decisions and suggested a test for each. Snap reviewed 12 linked records.</p>
 <p class="tag"><!--USAGE--></p>
 <!--GIT-REPLAY-->
 <h3 class="decisions-heading">Savant’s three decisions</h3>
@@ -188,5 +188,5 @@ nav a.replay-entry:hover{background:#075238}
 
 <h3>Local replay</h3>
 <p>Use Python 3.12 and Git in the extracted source folder. No model calls are made.</p>
-<pre>python3 -B judge.py --recording</pre><!--LINKS--></section><!--TRIAL--></main><footer>Green Herring / Private review. No live model requests.</footer>
+<pre>python3 -B judge.py --recording</pre><!--LINKS--></section><!--TRIAL--></main><footer>Green Herring / Offline demo. No live model requests.</footer>
 <script>const SCENARIOS=/*DATA*/;</script><script>/*SCENARIOS_JS*/</script></body></html>

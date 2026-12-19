@@ -40,9 +40,9 @@ for key, title, alternative, reason in [
     <p>Savant chose {good['choice']}. Snap chose {e(selection)}. Recorded explanation:</p>
     <blockquote>{e(plan['why'])}</blockquote>
     <p>Test input from Savant</p><pre>{e(json.dumps(plan['probe'], ensure_ascii=False))}</pre>
-    <h3>Local replay of this input</h3><dl class="probe">{outputs}</dl>
+    <h3>Results for this input</h3><dl class="probe">{outputs}</dl>
     <div class="compare"><h3>Alternative fix</h3>
-    <p>Compare the recorded choice with another implementation using local tests.</p>
+    <p>Try another fix and see which tests it passes.</p>
     <button type="button" aria-pressed="false" aria-controls="{key}-out" class="swap">Use alternative {alternative}</button>
     <div id="{key}-out" aria-live="polite" aria-atomic="true">
     <div><p><b>Pass: Savant’s choice {good['choice']}</b>. {desc(good['choice'])}</p>
@@ -50,7 +50,7 @@ for key, title, alternative, reason in [
     <pre>{e(good['diff'])}</pre><p>Repeat in the source folder with Python 3.12</p><pre class="repeat">{command}</pre></div>
     <div hidden><p><strong>Hold: Alternative {alternative}</strong>. {desc(alternative)}</p>
     <p>Returns <b>{e(str(bad['sample']))}</b> on Savant’s example too. It fails the “{e(fail['name'])}” test. {reason}</p>
-    <p>Control arguments in function order</p><pre>{e(json.dumps(fail['args']))}</pre>
+    <p>Input that exposes the problem</p><pre>{e(json.dumps(fail['args']))}</pre>
     <p>Expected <b>{e(str(fail['required']))}</b> but got <strong>{e(str(fail['actual']))}</strong>.</p>
     <pre>{e(bad['diff'])}</pre><p>Run this locally (expect exit code 1)</p><pre class="repeat">{command} --choice {alternative}</pre></div>
     </div></div>
@@ -66,7 +66,7 @@ git_result = git_replay.reproduce()
 (root/"git-replay.json").write_text(git_replay.encode(git_result))
 page = page.replace("<!--GIT-REPLAY-->",git_replay.render(git_result))
 live = comparison.report()["live_checkout"]
-page = page.replace("<!--TRIAL-->", trial_report.html_section(live).replace("Checkout comparison · December 18","Recorded checkout trial, December 18").replace("Did Savant need the whole history?","Matched model comparison").replace("right; linked retrieval alone","right. Linked retrieval alone").replace("seconds altogether; the linked-record","seconds altogether. The linked-record").replace('id="trial" aria-labelledby','id="trial" tabindex="-1" aria-labelledby')).replace("<!--TRIAL-FOOTER-->","Recorded checkout comparison" if trial_report.ledger()["attempts"] else "No live checkout results")
+page = page.replace("<!--TRIAL-->", trial_report.html_section(live).replace("Checkout comparison · December 18","Recorded checkout trial, December 18").replace("Did Savant need the whole history?","Full history vs. linked records").replace("right; linked retrieval alone","right. Linked retrieval alone").replace("seconds altogether; the linked-record","seconds altogether. The linked-record").replace('id="trial" aria-labelledby','id="trial" tabindex="-1" aria-labelledby')).replace("<!--TRIAL-FOOTER-->","Recorded checkout comparison" if trial_report.ledger()["attempts"] else "No live checkout results")
 links = '<nav aria-label="Recorded files"><a href="base/workflow.html">Full workflow</a><a href="base/workflow-capture.json">Model responses</a><a href="base/replay.html">Repair walkthrough</a></nav>'
 for filename,extra in [("index.html",links),("Unanimous.html","")]:
     (root/filename).write_text(page.replace("<!--LINKS-->",extra))

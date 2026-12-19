@@ -144,7 +144,7 @@ const approvalPaths=[
  ["Mara","Release summary","Auth test run AC-T01"],
  ["Ruth","Approval checklist","Auth test run AC-T01"],
  ["Eli","Auth test run AC-T01"],
- ["Lee","Independent API probe AC-T02"]
+ ["Lee","Independent API test AC-T02"]
 ];
 let selected=0,off=false;
 function drawEvidence(){
@@ -161,15 +161,15 @@ function drawEvidence(){
  const path=list[selected];el("chain").replaceChildren();
  path.forEach((name,i)=>{
   const li=document.createElement("li"),b=document.createElement("b");b.textContent=i===0?name+(selected===6?" held release":" signed off"):name;li.append(b);
-  const p=document.createElement("span");p.textContent=i===path.length-1?(off&&name.includes("AC-T01")?"Withdrawn test evidence":name.includes("AC-T02")?"Independent receipt (found a failure)":"Original test evidence"):i?"Cited by previous record":"Relied on the record below";li.append(p);el("chain").append(li);
+  const p=document.createElement("span");p.textContent=i===path.length-1?(off&&name.includes("AC-T01")?"Withdrawn test evidence":name.includes("AC-T02")?"Separate test (found a failure)":"Original test evidence"):i?"Cited by previous record":"Relied on the record below";li.append(p);el("chain").append(li);
  });
  const approvals=valid.filter(p=>p[0]!=="Lee").length;
  text("count",approvals+(approvals===1?" approval backed":" approvals backed")+(count===7?", 1 hold backed":""));
  text("sourcecount",independent+(independent===1?" independent test run cited":" independent test runs cited"));
- text("explain",off?"The six original signatures still exist, but their evidence is withdrawn.":"Six approvals depend on AC-T01, which never exercised issued credentials after suspension.");
+ text("explain",off?"The six original signatures still exist, but their evidence is withdrawn.":"Six approvals rely on AC-T01, which never tested credentials already issued to suspended users.");
  el("sources").classList.toggle("off",off);
  text("withdraw",off?"Restore shared test":"Withdraw shared test");
- text("remaining","AC-T02: An independent API probe used a token issued before suspension. Access was allowed. That is a failure under the current requirement."+(count===7?" Lee cited it to hold the release.":" No original approver cited this receipt.")+" Withdrawing AC-T01 never changes code behavior.");
+ text("remaining","AC-T02: A separate API test used a token issued before suspension. Access was allowed. That is a failure under the current requirement."+(count===7?" Lee cited it to hold the release.":" None of the original reviewers cited this test.")+" Withdrawing AC-T01 never changes code behavior.");
 }
 el("control").addEventListener("change",drawEvidence);
 el("withdraw").addEventListener("click",()=>{off=!off;drawEvidence()});

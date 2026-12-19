@@ -156,7 +156,7 @@ with sync_playwright() as api:
         p.keyboard.press("Space")
         assert p.locator("#git-changed").get_attribute("aria-pressed")=="true"
         assert p.locator("#git-changed-panel").is_visible() and not p.locator("#git-original-panel").is_visible()
-        assert "HOLD: old receipt rejected" in p.inner_text("#git-state")
+        assert "HOLD: old test result rejected" in p.inner_text("#git-state")
         assert "11/12" in p.inner_text("#git-state") and "cache_count(None, True)" in p.inner_text("#git-state")
         assert p.locator(".git-id").first.inner_text()==commit
         fit()

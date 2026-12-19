@@ -1,24 +1,30 @@
 # Green Herring
 
-Green Herring checks code against written requirements, including cases where the existing tests pass but the code no longer follows the current rule.
+I built Green Herring to explore a problem with software testing: what happens when all the tests pass, but the code doesn't follow the requirements?
 
-The project has three parts:
+Take a suspended user. The original tests check that the user can't log in again. They pass, even though an existing session, API token or queued export still gives that user access to records. Green Herring checks those other paths against the written rule.
 
-- **Runnable prototype:** A local Python and Git verifier checks pinned commits against reviewed requirements. It binds a passing test receipt to the inputs used in that review. If the requirement changes, the verifier rejects the old receipt. A fresh check is required against the current rule. The reviewer still decides whether to merge.
-- **Recorded Savant workflow:** In an actual earlier experiment, Savant 1.4 read 1,536 fictional transit handoffs (77,128 input tokens). It cited the rules and proposed three changes and test inputs. Snap reviewed 12 linked records. Codex implemented two changes in a separate Git patch. The replay reconstructs and tests that patch locally without calling a model.
-- **Four interactive examples:** The permissions, billing, deletion and refund examples are hand-authored checks with fictional data. They run in the browser and Python. They are not new model results. Unanimous traces approvals back to shared or independent test evidence.
+I also wanted to see whether a long-context model could make sense of a large project's history. In a recorded experiment, Savant 1.4 read 1,536 fictional transit handoffs (77,128 input tokens) in one request. It found the relevant rules, suggested three fixes and proposed tests. Snap reviewed 12 linked records. Codex implemented two of the changes in a separate Git patch. The Git replay checks that patch locally, without calling the models again.
 
-Watch the [83-second captioned demo](Green-Herring-Submission-Demo-v8.mp4) or read its [transcript](Demo-Transcript-v8.md). Open `index.html` from the extracted source or the standalone `Unanimous.html`. Select **Replay Savant review** to see the recorded decisions and the Git receipt. Select **Changed requirement** to see the same commit move from PASS to HOLD. The browser displays the verified replay results. The actual Git check runs through the command below, not inside the browser.
+There are four fictional, interactive examples covering access, billing, deletion and refunds. Each has written rules and code that you can test in your browser or with Python. Unanimous shows why six people signing off on the same incomplete test isn't the same as six independent checks. These examples are hand-written, not new model results.
+
+## Try it
+
+Watch the [83-second captioned demo](Green-Herring-Submission-Demo-v8.mp4) or read the [transcript](Demo-Transcript-v8.md). Download the source and open `index.html` or the standalone `Unanimous.html` in your browser.
+
+Select **Replay Savant review** to see the saved model decisions and the Git test results. Select **Changed requirement** to see the same commit move from PASS to HOLD. The browser shows saved results. To run the Git check yourself, use:
 
 ```sh
 python3 -B base/examples/replay_patch.py --json
 ```
 
-The command reconstructs a temporary repository, checks the original patch and its receipt, then rejects the stale receipt under a simulated new requirement. The same commit passes 12 supplied and 58 withheld checks under the original rule, but only 11 of 12 supplied checks under the changed rule. The separate hand-written follow-up passes the new rule and fails the original one. Exit 0 means the expected replay outcomes reproduced, not that the changed-rule commit passed.
+The command builds a temporary Git repository and tests the recorded patch. Under the original rule, all 12 supplied and 58 withheld checks pass. When the rule changes, the previous test result no longer counts and the same commit passes only 11 of the 12 supplied checks. A separate hand-written fix passes the new rule and fails the old one.
+
+An exit code of 0 means the replay produced those expected results. It does not mean the original code passed the changed rule. A human reviewer still decides whether to merge.
 
 ## Run the demo
 
-Open `index.html` in a browser, or open the standalone `Unanimous.html`. The initial permissions check shows conventional tests passing while the written requirement fails. Choose a scenario, code implementation and policy. The browser computes the bounded checks locally.
+Open `index.html` in a browser, or open the standalone `Unanimous.html`. The initial permissions check shows conventional tests passing while the written requirement fails. Choose a scenario, code implementation and policy. The browser runs the checks locally on the example inputs.
 
 | Scenario | What the original tests miss | Examples in the check |
 |---|---|---|
@@ -27,11 +33,11 @@ Open `index.html` in a browser, or open the standalone `Unanimous.html`. The ini
 | Data deletion | Removing the main profile leaves other copies. | Cache, search, generated exports, a fictional restricted-archive hold. |
 | Refund reporting | The same refund arrives from two feeds. | Duplicate IDs, equal amounts for distinct refunds, a later void and changed revision. |
 
-For each scenario, the **Current** code passes the deliberately incomplete conventional tests. A separate finite-domain check or generated-event suite finds additional failures. Try the partial fix and then the correct fix. A deliberately unsafe or overbroad implementation is included to ensure that simply suppressing legitimate behavior does not pass. Select a reworded rule or an earlier policy. The first keeps the same behavior. The second changes what the code must do. Historical rules illustrate policy evolution and are not recommendations.
+For each scenario, the **Current** code passes the deliberately incomplete conventional tests. Testing more combinations of inputs reveals failures that the original tests missed. Try the partial fix and then the correct fix. Try the deliberately bad fix too. It shows why blocking legitimate behavior is not a proper repair. Select a reworded rule or an earlier policy. The first keeps the same behavior. The second changes what the code must do. The earlier rules are examples of changing requirements, not recommendations.
 
-Under **Review evidence** (the Unanimous feature), select a reviewer and trace the six fictional approvals to AC-T01. Withdraw that run and the signatures still exist, but none is supported by that evidence. AC-T02 is a separate, failing API probe. Add Lee's independent hold to see exactly what survives. Moving or withdrawing evidence never changes the implemented code or its test outcomes.
+Under **Review evidence** (the Unanimous feature), select a reviewer and trace the six fictional approvals to AC-T01. Withdraw that run and the signatures still exist, but none is supported by that evidence. AC-T02 is a separate API test that failed. Add Lee's decision to hold the release to see which evidence remains. Moving or withdrawing evidence never changes the implemented code or its test outcomes.
 
-The browser runs JavaScript versions of the Python implementations and rule checks on a fixed set of inputs. It does not execute arbitrary code or call a model. The named rows are a selection of the full checked domain. Inspect the code and counterexample, and copy the Python command for the chosen scenario. All data, policy text and approval records in these four scenarios are synthetic and hand-authored, so they do not establish performance on real security, privacy, billing or financial systems.
+The browser runs JavaScript versions of the Python implementations and rule checks on a fixed set of inputs. It does not execute arbitrary code or call a model. The table shows a few of the cases included in the total. Inspect the code and the first failing input, or copy the Python command to repeat the check. All data, policy text and approval records in these four scenarios are synthetic and hand-authored, so they do not establish performance on real security, privacy, billing or financial systems.
 
 ## Reproduce the four checks
 
@@ -64,7 +70,7 @@ The two preceding historical/reworded commands both pass for their selected impl
 
 ## Recorded Savant experiment
 
-The main demo scenarios are local fixtures, not model responses. In an earlier recorded experiment, Savant 1.4 read **1,536 synthetic transit handoffs** in a single request. It found three governing rules, cited nine records, chose proposed fixes and supplied failing inputs. Snap reviewed 12 linked records. Local tests checked the choices, and Codex produced a separate patch for two changes. The route change remained a proposal.
+The main demo scenarios are local fixtures, not model responses. In the recorded experiment, Savant 1.4 read **1,536 synthetic transit handoffs** in a single request. It found three relevant rules, cited nine records, picked fixes and suggested test inputs. Snap reviewed 12 linked records. Local tests checked the choices, and Codex produced a separate patch for two changes. The route change remained a proposal.
 
 Open the **Replay Savant review** section of the demo. Expand a decision and try its alternative: both may pass the model's example, but only the recorded choice passes the additional controls. These transcript and test records are unchanged. The separate patch is replayable with Git and Python 3.12, offline.
 
@@ -80,7 +86,7 @@ python3 -B judge.py --case reroute --choice B
 
 The three alternatives intentionally exit 1. The original responses are in `base/workflow-capture.json`.
 
-The matched live checkout comparison is also preserved separately: Savant got 3/4 exact in each arm, found the correct governing rule and executable checks in all four cases, and retrieval used 60.5% fewer input tokens. The first trial returned no answers at a 2,048-token limit. The separate 32,768-token rerun returned all eight. The small test does not establish general superiority. No new inference was performed for the four main examples. See `RESULTS.md`, `FIRST-TRIAL-RESULTS.md`, `trial-status.json`, `comparison.json`, `PROTOCOL.md` and `RERUN-PROTOCOL.md`. Do not combine the new offline counts with actual model results.
+In a separate live checkout experiment, I gave Savant the same four problems twice, once with the full history and once with linked records. Savant got three of four completely right each time. Both methods found the right rule and executable checks in all four cases. Linked records used 60.5% fewer input tokens. The first trial returned no answers at a 2,048-token limit. The separate 32,768-token rerun returned all eight. Four related problems are too few to tell which approach is generally better. No new inference was performed for the four main examples. See `RESULTS.md`, `FIRST-TRIAL-RESULTS.md`, `trial-status.json`, `comparison.json`, `PROTOCOL.md` and `RERUN-PROTOCOL.md`. Do not combine the new offline counts with actual model results.
 
 ## Verify the source and evidence
 
@@ -89,7 +95,7 @@ sha256sum -c SHA256SUMS
 python3 -B verify_review.py
 ```
 
-The verifier needs Python 3.12 and Git. It runs the new scenario tests, frozen-study and recorded workflow checks, verifies the comparison and reproduces both HTML files byte-for-byte in a temporary directory. Add `--browser` to run Playwright with an existing Chromium browser. Set `CHROME_BIN` to its path if needed. No installation, network access or new inference is performed by verification. Browser checks include responsive layouts, focus and keyboard navigation, and Python/JavaScript parity. Set `GH_SCREENSHOT_DIR` only if you want to save screenshots. The original checkout check remains reproducible with `judge.py`, but is no longer the main demo.
+The verifier needs Python 3.12 and Git. It runs the new scenario tests, frozen-study and recorded workflow checks, verifies the comparison and reproduces both HTML files byte-for-byte in a temporary directory. Add `--browser` to run Playwright with an existing Chromium browser. Set `CHROME_BIN` to its path if needed. Verification does not install anything, use the network or call a model. Browser checks include responsive layouts, focus and keyboard navigation, and Python/JavaScript parity. Set `GH_SCREENSHOT_DIR` only if you want to save screenshots. You can still run the original checkout check with `judge.py`.
 
 The refund example rejects inconsistent amounts or statuses for the same refund ID and revision. It does not resolve contradictory records without a rule.
 
